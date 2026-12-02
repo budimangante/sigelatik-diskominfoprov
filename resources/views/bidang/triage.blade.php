@@ -88,7 +88,6 @@
                     {{ count($waitingTickets) }} Tiket
                 </span>
             </div>
-            <span class="text-xs text-slate-400">Standar SLA Respon Bidang: 60 Menit</span>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-[#dce5ec] bg-white shadow-[0_3px_14px_rgba(24,54,82,0.045)] overflow-x-auto">

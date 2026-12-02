@@ -10,6 +10,10 @@ class ServiceCategory extends Model
 {
     protected $table = 'service_categories';
     protected $guarded = [];
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
 
     protected static function booted(): void
     {

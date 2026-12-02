@@ -27,25 +27,15 @@ class UserController extends Controller
      */
     public function createTicket(): View
     {
-        $categories = class_exists(ServiceCategory::class)
-            ? ServiceCategory::orderBy('name', 'asc')->get()
-            : Services::orderBy('name', 'asc')->get();
+        $categories = ServiceCategory::with([
+            'services' => function ($query) {
+                $query->orderBy('name', 'asc');
+            }
+        ])->orderBy('name', 'asc')->get();
 
         $perangkatList = PerangkatDaerah::orderBy('name', 'asc')->get();
 
-        $dinasList = $perangkatList->isNotEmpty()
-            ? $perangkatList->pluck('name')->toArray()
-            : [
-                'Dinas Komunikasi dan Informatika',
-                'Dinas Pendidikan dan Kebudayaan',
-                'Dinas Kesehatan',
-                'Badan Pengelola Keuangan dan Aset Daerah',
-                'Badan Kepegawaian Daerah',
-                'Sekretariat Daerah',
-                'Inspektorat Daerah',
-                'Dinas Perhubungan',
-                'Dinas Lingkungan Hidup',
-            ];
+        $dinasList = $perangkatList->pluck('name')->toArray();
 
         return view('user.index', compact('categories', 'dinasList'));
     }
@@ -55,140 +45,202 @@ class UserController extends Controller
      */
     public function storeTicket(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'dinas'       => 'required|string|max:255',
-            'category_id' => 'required',
+            'category_id' => 'required|integer|exists:service_categories,id',
+            'service_id'  => 'required|integer|exists:services,id',
             'subject'     => 'nullable|string|max:255',
             'description' => 'required|string|max:5000',
             'attachment'  => 'nullable|file|mimes:pdf,jpg,jpeg,png,docx|max:10240',
         ], [
-            'dinas.required'       => 'Pilih instansi / dinas pelapor.',
-            'category_id.required' => 'Pilih kategori layanan yang diinginkan.',
-            'description.required' => 'Penjelasan kendala atau kebutuhan wajib diisi.',
-            'attachment.max'       => 'Ukuran lampiran maksimal 10 MB.',
+            'dinas.required' => 'Pilih dinas atau instansi.',
+            'category_id.required' => 'Pilih kategori layanan.',
+            'service_id.required' => 'Pilih sub-layanan.',
+            'description.required' => 'Penjelasan permohonan wajib diisi.',
+            'attachment.max' => 'Ukuran lampiran maksimal 10 MB.',
         ]);
 
         $userId = Auth::id();
 
-        // 1. Nomor Tiket
-        $today = now()->format('Ymd');
-        $countToday = Tickets::whereDate('created_at', today())->count() + 1;
-        $ticketNumber = 'TCK-' . $today . '-' . str_pad($countToday, 3, '0', STR_PAD_LEFT);
-
-        $subject = trim($request->subject ?? '') !== '' 
-            ? $request->subject 
-            : Str::limit(strip_tags($request->description), 60);
-
-        $fullDescription = "[Instansi: {$request->dinas}]\n" . $request->description;
-
-        // 2. Hubungkan Perangkat Daerah Pemohon & Bidang Penanganan Diskominfo
-        $dinasInput = trim($request->dinas);
-        $opd = PerangkatDaerah::where('name', $dinasInput)
-            ->orWhere('id', is_numeric($dinasInput) ? (int)$dinasInput : 0)
+        // Pastikan sub-layanan memang milik kategori yang dipilih.
+        $category = ServiceCategory::where('id', $validated['category_id'])
             ->first();
 
-        if (!$opd) {
-            $userEmp = Auth::user()->loadMissing('employments.perangkatDaerah');
-            $opd = $userEmp->employments->first()?->perangkatDaerah;
+        if (!$category || !$category->is_active) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'category_id' => 'Kategori ini sedang dinonaktifkan dan tidak dapat digunakan.'
+                ]);
         }
 
+    $service = Services::where('id', $validated['service_id'])
+        ->where('category_id', $category->id)
+        ->first();
+
+    if (!$service) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'service_id' => 'Sub-layanan tidak sesuai dengan kategori yang dipilih.'
+            ]);
+    }
+
+    // Pastikan layanan masih aktif.
+    if (!$service->is_active) {
+        return back()
+            ->withInput()
+            ->withErrors([
+                'service_id' => 'Sub-layanan ini sedang dinonaktifkan dan tidak dapat digunakan.'
+            ]);
+    }
+
+        // Pastikan dinas tersedia di master perangkat daerah.
+        $opd = PerangkatDaerah::where('name', $validated['dinas'])->first();
+
         if (!$opd) {
-            $opd = PerangkatDaerah::firstOrCreate(
-                ['name' => $dinasInput],
-                ['code' => strtoupper(Str::slug($dinasInput))]
-            );
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'dinas' => 'Dinas yang dipilih tidak ditemukan.'
+                ]);
         }
 
-        $perangkatDaerahId = $opd->id;
+        // Ambil bidang berdasarkan sub-layanan.
+        $bidangId = $service->bidang_id;
 
-        // Ambil bidang penanganan dari master layanan
-        $service = Services::find($request->category_id);
-        $bidangId = $service?->bidang_id;
-
-        // Jika layanan belum memiliki bidang_id, pasang ke bidang teknis utama
         if (!$bidangId) {
-            $bidangId = Bidang::where('name', 'like', '%aplikasi%')
-                ->orWhere('name', 'like', '%aptika%')
-                ->orWhere('name', 'like', '%jaringan%')
-                ->orWhere('name', 'like', '%tik%')
-                ->value('id') ?? Bidang::first()?->id ?? 1;
+            $bidangId = Bidang::where(function ($query) {
+                $query->where('name', 'like', '%aplikasi%')
+                    ->orWhere('name', 'like', '%aptika%')
+                    ->orWhere('name', 'like', '%jaringan%')
+                    ->orWhere('name', 'like', '%tik%');
+            })->value('id') ?? Bidang::first()?->id;
         }
 
-        // Ambil ID status 'Baru' yang sah (hindari create acak ID 9 atau 13)
+        if (!$bidangId) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'service_id' => 'Bidang penanganan belum dikonfigurasi.'
+                ]);
+        }
+
+        // Nomor tiket.
+        $today = now()->format('Ymd');
+
+        $countToday = Tickets::whereDate('created_at', today())->count() + 1;
+
+        $ticketNumber = 'TCK-' . $today . '-' .
+            str_pad($countToday, 3, '0', STR_PAD_LEFT);
+
+        $subject = trim($validated['subject'] ?? '') !== ''
+            ? $validated['subject']
+            : Str::limit(strip_tags($validated['description']), 60);
+
+        $fullDescription = '[Instansi: ' . $validated['dinas'] . "]\n"
+            . $validated['description'];
+
+        // Ambil status Baru.
         $statusId = TicketStatuses::where('code', 'baru')
             ->orWhere('name', 'like', '%baru%')
-            ->value('id') ?? 1;
+            ->value('id');
 
-        // 3. Simpan ke Database via Transaksi
-        (new Tickets)->getConnection()->transaction(function () use (
-            $request, 
-            $userId, 
-            $ticketNumber, 
-            $subject, 
-            $fullDescription, 
-            $perangkatDaerahId, 
-            $bidangId,
-            $statusId
-        ) {
-            $ticket = Tickets::create([
-                'ticket_number'       => $ticketNumber,
-                'public_token'        => Str::random(32),
-                'user_id'             => $userId,
-                'service_id'          => (int) $request->category_id,
-                'ticket_status_id'    => $statusId,
-                'subject'             => $subject,
-                'description'         => $fullDescription,
-                'perangkat_daerah_id' => $perangkatDaerahId,
-                'bidang_id'           => $bidangId,
-            ]);
+        if (!$statusId) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'description' => 'Status tiket Baru belum tersedia.'
+                ]);
+        }
 
-            // Simpan Lampiran jika ada
-            if ($request->hasFile('attachment')) {
-                $file = $request->file('attachment');
-                $path = $file->store('tickets/attachments', 'public');
-
-                $fileRecord = Files::create([
-                    'disk'            => 'public',
-                    'path'            => $path,
-                    'original_name'   => $file->getClientOriginalName(),
-                    'mime_type'       => $file->getClientMimeType(),
-                    'size_bytes'      => $file->getSize(),
-                    'checksum_sha256' => hash_file('sha256', $file->getRealPath()),
-                    'uploaded_by'     => $userId,
+        try {
+            (new Tickets)->getConnection()->transaction(function () use (
+                $request,
+                $userId,
+                $ticketNumber,
+                $subject,
+                $fullDescription,
+                $opd,
+                $service,
+                $bidangId,
+                $statusId
+            ) {
+                $ticket = Tickets::create([
+                    'ticket_number'       => $ticketNumber,
+                    'public_token'        => Str::random(32),
+                    'user_id'             => $userId,
+                    'service_id'          => $service->id,
+                    'ticket_status_id'    => $statusId,
+                    'subject'             => $subject,
+                    'description'         => $fullDescription,
+                    'perangkat_daerah_id' => $opd->id,
+                    'bidang_id'           => $bidangId,
                 ]);
 
-                if (method_exists($ticket, 'ticketFiles')) {
-                    $ticket->ticketFiles()->attach($fileRecord->id);
-                } else {
-                    TicketFile::create([
-                        'ticket_id' => $ticket->id,
-                        'file_id'   => $fileRecord->id,
+                // Simpan lampiran.
+                if ($request->hasFile('attachment')) {
+                    $file = $request->file('attachment');
+
+                    $path = $file->store('tickets/attachments', 'public');
+
+                    $fileRecord = Files::create([
+                        'disk'            => 'public',
+                        'path'            => $path,
+                        'original_name'   => $file->getClientOriginalName(),
+                        'mime_type'       => $file->getClientMimeType(),
+                        'size_bytes'      => $file->getSize(),
+                        'checksum_sha256' => hash_file('sha256', $file->getRealPath()),
+                        'uploaded_by'     => $userId,
                     ]);
+
+                    if (method_exists($ticket, 'ticketFiles')) {
+                        $ticket->ticketFiles()->attach($fileRecord->id);
+                    } else {
+                        TicketFile::create([
+                            'ticket_id' => $ticket->id,
+                            'file_id'   => $fileRecord->id,
+                        ]);
+                    }
                 }
-            }
 
-            // Catat Timeline Histori Status
-            $history = new TicketStatusHistory();
-            $cols = $history->getConnection()->getSchemaBuilder()->getColumnListing($history->getTable());
+                // Simpan histori status awal.
+                $history = new TicketStatusHistory();
 
-            $history->ticket_id = $ticket->id;
-            $history->ticket_status_id = $statusId;
-            $history->note = "Permohonan tiket baru diajukan dari {$request->dinas}.";
+                $history->ticket_id = $ticket->id;
+                $history->ticket_status_id = $statusId;
+                $history->note = "Permohonan tiket baru diajukan dari {$opd->name}.";
 
-            if (in_array('user_id', $cols)) {
-                $history->user_id = $userId;
-            } elseif (in_array('changed_by', $cols)) {
-                $history->changed_by = $userId;
-            }
+                $historyColumns = $history->getConnection()
+                    ->getSchemaBuilder()
+                    ->getColumnListing($history->getTable());
 
-            if (!in_array('created_at', $cols)) {
-                $history->timestamps = false;
-            }
+                if (in_array('user_id', $historyColumns)) {
+                    $history->user_id = $userId;
+                } elseif (in_array('changed_by', $historyColumns)) {
+                    $history->changed_by = $userId;
+                }
 
-            $history->save();
-        });
+                if (!in_array('created_at', $historyColumns)) {
+                    $history->timestamps = false;
+                }
 
-        return redirect()->route('user.tiket')->with('success', "Permohonan berhasil dikirim dengan nomor {$ticketNumber}. Menunggu proses verifikasi dan disposisi oleh Helpdesk.");
+                $history->save();
+            });
+
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'description' => 'Permohonan gagal disimpan. Silakan coba kembali.'
+                ]);
+        }
+
+        return redirect()
+            ->route('user.tiket')
+            ->with('success', "Permohonan berhasil dikirim dengan nomor {$ticketNumber}. Menunggu proses verifikasi dan disposisi oleh Helpdesk.");
     }
 
     /**

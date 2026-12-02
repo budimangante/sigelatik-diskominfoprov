@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passport\HasApiTokens;
+use App\Concerns\HasTeams;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, HasTeams, TwoFactorAuthenticatable;
 
     protected $table = 'users';
 
@@ -22,10 +24,12 @@ class User extends Authenticatable
         'nip',
         'phone',
         'user_type',
-        'organization_name',
+        'organization',
         'password',
         'is_active',
         'last_login_at',
+        'role',
+        'created_by',
     ];
 
     protected $hidden = [

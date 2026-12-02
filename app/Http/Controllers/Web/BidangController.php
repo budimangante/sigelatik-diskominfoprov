@@ -894,6 +894,38 @@ class BidangController extends Controller
         return redirect()->route('bidang.kategori')->with('success', "Layanan '{$validated['name']}' berhasil ditambahkan dengan {$totalStages} tahapan SLA dinamis.");
     }
 
+    public function toggleCategoryStatus($id): RedirectResponse
+    {
+        $category = ServiceCategory::findOrFail($id);
+
+        $category->update([
+            'is_active' => !$category->is_active,
+        ]);
+
+        $status = $category->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()
+            ->route('bidang.kategori')
+            ->with('success', "Kategori '{$category->name}' berhasil {$status}.");
+    }
+
+    public function toggleServiceStatus($id): RedirectResponse
+    {
+        $service = Services::findOrFail($id);
+
+        $service->update([
+            'is_active' => !$service->is_active,
+        ]);
+
+        $status = $service->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()
+            ->route('bidang.kategori')
+            ->with('success', "Layanan '{$service->name}' berhasil {$status}.");
+    }
+
+
+
     /**
      * Update Target SLA Layanan
      */

@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
     {
         $defaultPassword = Hash::make('password123');
 
-        // 1. Master Data Perangkat Daerah (Kolom code menggunakan INTEGER)
+
         $opdDiskominfo = PerangkatDaerah::firstOrCreate(
             ['name' => 'Dinas Komunikasi dan Informatika'],
             ['code' => 1]

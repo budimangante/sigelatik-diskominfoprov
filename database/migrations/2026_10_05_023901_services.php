@@ -27,6 +27,7 @@ return new class extends Migration
             $table->integer('code')->unique();
             $table->string('description')->nullable();
             $table->timestamps();
+            $table->boolean('is_active')->default(true);
         });
     }
 

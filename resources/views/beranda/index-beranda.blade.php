@@ -4,53 +4,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beranda - SIGELATIK</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <!-- Tambahkan Chart.js untuk grafik History Tiket -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
-        .grid-bg {
-            background-image: linear-gradient(to right, #f0f0f0 1px, transparent 1px), linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
-            background-size: 40px 40px;
+        h1, h2, h3, h4, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .dot-pattern {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 26px 26px;
         }
     </style>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-[#f8fbff] text-gray-700 antialiased overflow-x-hidden">
+<body class="bg-slate-50 text-slate-700 antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
 
     <!-- ========================================== -->
     <!-- 1. NAVBAR -->
     <!-- ========================================== -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-gray-100 py-4 fixed w-full top-0 z-50">
-        <div class="max-w-6xl mx-auto w-full px-6 flex justify-between items-center">
-            
-            <!-- Bagian Kiri: Logo -->
-            <div class="flex items-center gap-3">
-                <img src="{{ asset('img/logofavicon.png') }}" alt="Logo" class="w-10 h-10 object-contain">
-                <div>
-                    <h1 class="text-[15px] font-bold text-[#1e3a8a] leading-none">SIGELATIK</h1>
-                    <p class="text-[9px] text-gray-500">Sistem Informasi Gangguan Layanan<br>TIK</p>
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 fixed w-full top-0 z-50">
+        <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="{{ url('/') }}" class="flex items-center gap-3.5 group shrink-0">
+                <img src="{{ asset('img/logofavicon.png') }}" alt="Logo SIGELATIK" class="w-10 h-10 object-contain">
+                <div class="border-l border-slate-200 pl-3.5">
+                    <span class="block text-base font-extrabold tracking-tight text-slate-900 leading-none font-heading">SIGELATIK</span>
+                    <span class="block text-[11px] font-medium text-slate-500 mt-1 leading-tight">Layanan Gangguan TIK</span>
                 </div>
-            </div>
-            
-            <!-- Bagian Tengah: Menu Link -->
-            <nav class="hidden md:flex gap-8 text-sm font-semibold text-gray-600">
-                <a href="{{ url('/') }}" class="text-[#1a3668]">Beranda</a>
-                <a href="{{ url('/tentang') }}" class="hover:text-[#1a3668] transition-colors">Tentang</a>
-                <a href="{{ url('/statistik') }}" class="hover:text-[#1a3668] transition-colors">Statistik</a>
-                <a href="{{ url('/layanan') }}" class="hover:text-[#1a3668] transition-colors">Layanan</a>
+            </a>
+
+            <!-- Desktop Menu -->
+            <nav class="hidden md:flex items-center gap-2 text-sm lg:text-base font-medium text-slate-600">
+                <a href="{{ url('/') }}" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-900 font-semibold">Beranda</a>
+                <a href="{{ url('/tentang') }}" class="px-4 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors">Tentang</a>
+                <a href="{{ url('/statistik') }}" class="px-4 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors">Statistik</a>
+                <a href="{{ url('/layanan') }}" class="px-4 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors">Layanan</a>
             </nav>
 
-            <!-- Bagian Kanan: Tombol Login -->
-            <div>
+            <!-- Action Button & Mobile Toggle -->
+            <div class="flex items-center gap-3">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="px-5 py-2 border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-2 transition-colors">
-                        <i class="far fa-user"></i> Dashboard
+                    <a href="{{ route('dashboard') }}" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors">
+                        <i class="fas fa-th-large text-xs"></i> Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="px-5 py-2 border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 hover:bg-gray-100 flex items-center gap-2 transition-colors">
-                        <i class="far fa-user"></i> Login
+                    <a href="{{ route('login') }}" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 hover:border-slate-400 transition-colors">
+                        <i class="far fa-user text-xs"></i> Masuk
+                    </a>
+                @endauth
+
+                <button id="mobileMenuBtn" type="button" aria-label="Buka menu" class="md:hidden w-10 h-10 rounded-lg border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-slate-200 px-5 py-4 space-y-2 shadow-lg">
+            <a href="{{ url('/') }}" class="block px-3.5 py-2.5 rounded-lg bg-slate-100 text-slate-900 text-sm font-semibold">Beranda</a>
+            <a href="{{ url('/tentang') }}" class="block px-3.5 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 text-sm font-medium">Tentang</a>
+            <a href="{{ url('/statistik') }}" class="block px-3.5 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 text-sm font-medium">Statistik</a>
+            <a href="{{ url('/layanan') }}" class="block px-3.5 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 text-sm font-medium">Layanan</a>
+            <div class="pt-3 border-t border-slate-100">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold">
+                        <i class="fas fa-th-large text-xs"></i> Dashboard
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold">
+                        <i class="far fa-user text-xs"></i> Masuk ke Sistem
                     </a>
                 @endauth
             </div>
@@ -60,450 +84,625 @@
     <!-- ========================================== -->
     <!-- 2. HERO SECTION & LACAK TIKET -->
     <!-- ========================================== -->
-    <section id="beranda" class="grid-bg pt-32 pb-16 px-6 md:px-16 flex flex-col items-center">
-        <div class="max-w-6xl w-full flex flex-col lg:flex-row items-center gap-12">
-            
-            <!-- Kiri: Teks -->
-            <div class="flex-1 space-y-6">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-[#1a3668] text-[10px] font-bold uppercase tracking-wider">
-                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Pusat Layanan Gangguan TIK
-                </div>
-                
-                <h2 class="text-5xl md:text-6xl font-extrabold text-[#1a3668] leading-[1.1]">
-                    Bantuan TIK,<br><span class="text-blue-600">Lebih Cepat.</span>
-                </h2>
-                
-                <p class="text-gray-500 text-lg max-w-md">
-                    SIGELATIK mencatat, mengelola, dan memantau laporan gangguan layanan TIK Anda dalam satu sistem yang mudah, transparan, dan terintegrasi.
-                </p>
-                
-                <div class="flex flex-col sm:flex-row gap-4 pt-2">
-                    <a href="{{ route('login') }}" class="bg-[#1a3668] text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-[#112445] transition-colors flex items-center justify-center gap-2">
-                        <i class="fas fa-ticket-alt"></i> Buat Permohonan Tiket <i class="fas fa-arrow-right ml-1"></i>
-                    </a>
-                    <a href="#" class="bg-white border border-gray-200 text-gray-700 px-6 py-3 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 shadow-sm">
-                        <i class="fas fa-search"></i> Cek Status Tiket
-                    </a>
-                </div>
-                
-                <div class="flex items-center gap-6 pt-4 text-xs font-semibold text-gray-400">
-                    <span class="flex items-center gap-1"><i class="fas fa-check text-green-500"></i> Layanan terintegrasi</span>
-                    <span class="flex items-center gap-1"><i class="fas fa-check text-green-500"></i> Status waktu nyata</span>
-                    <span class="flex items-center gap-1"><i class="fas fa-check text-green-500"></i> Aman dan transparan</span>
-                </div>
-            </div>
+    <section id="beranda" class="relative pt-28 pb-16 lg:pt-36 lg:pb-24 bg-white border-b border-slate-200">
+        <div class="absolute inset-0 dot-pattern opacity-40 pointer-events-none"></div>
 
-            <!-- Kanan: Gambar Ilustrasi Dashboard -->
-            <div class="flex-1 relative">
-                <!-- Gunakan gambar ilustrasi Anda jika ada, atau buat kotak mock-up -->
-                <div class="bg-white p-4 rounded-2xl shadow-xl border border-gray-100 relative z-10 w-full max-w-lg mx-auto transform hover:-translate-y-2 transition-transform duration-500">
-                    <div class="flex items-center gap-2 mb-4 px-2">
-                        <div class="flex gap-1.5"><div class="w-2.5 h-2.5 rounded-full bg-red-400"></div><div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div><div class="w-2.5 h-2.5 rounded-full bg-green-400"></div></div>
-                        <div class="mx-auto text-[10px] font-medium text-gray-400 bg-gray-50 px-3 py-1 rounded-md">sigelatik.go.id</div>
+        <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-16 items-center">
+
+                <!-- Kiri: Headline & CTA -->
+                <div class="lg:col-span-6 space-y-6 lg:space-y-7">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs sm:text-sm font-semibold">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                        </span>
+                        Pusat Layanan Gangguan TIK • Pemprov Kaltim
                     </div>
-                    <!-- Mockup dalam box -->
-                    <div class="flex gap-4 h-64">
-                        <div class="w-16 bg-[#1a3668] rounded-xl flex flex-col items-center py-4 gap-4 text-white/50">
-                            <i class="fas fa-desktop text-white"></i><i class="fas fa-sitemap"></i><i class="fas fa-mobile-alt"></i><i class="far fa-user"></i>
-                        </div>
-                        <div class="flex-1 flex flex-col gap-4">
-                            <div class="flex justify-between items-end"><div class="text-[10px] text-gray-400">Dasbor Layanan<br><span class="text-sm font-bold text-[#1a3668]">Ringkasan Tiket</span></div><div class="text-[9px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded">HARI INI</div></div>
-                            <div class="flex gap-2">
-                                <div class="flex-1 bg-gray-50 rounded-lg p-3 border border-gray-100"><div class="text-xl font-bold text-blue-600">24</div><div class="text-[9px] text-gray-500">Tiket Masuk</div></div>
-                                <div class="flex-1 bg-orange-50 rounded-lg p-3 border border-orange-100"><div class="text-xl font-bold text-orange-500">16</div><div class="text-[9px] text-gray-500">Diproses</div></div>
-                                <div class="flex-1 bg-green-50 rounded-lg p-3 border border-green-100"><div class="text-xl font-bold text-green-500">82</div><div class="text-[9px] text-gray-500">Selesai</div></div>
-                            </div>
-                            <div class="flex-1 bg-gray-50 rounded-lg border border-gray-100 p-3 flex flex-col justify-end gap-1 relative overflow-hidden">
-                                <div class="text-[9px] text-gray-400 absolute top-2 left-3">Aktivitas Tiket</div><div class="text-[8px] text-gray-400 absolute top-2 right-3">7 hari terakhir</div>
-                                <!-- Bar chart bohongan -->
-                                <div class="flex items-end justify-between h-12 w-full px-2 gap-1 opacity-70">
-                                    <div class="w-full bg-blue-200 rounded-t-sm h-[30%]"></div><div class="w-full bg-blue-200 rounded-t-sm h-[50%]"></div><div class="w-full bg-blue-200 rounded-t-sm h-[40%]"></div>
-                                    <div class="w-full bg-blue-200 rounded-t-sm h-[70%]"></div><div class="w-full bg-blue-200 rounded-t-sm h-[60%]"></div><div class="w-full bg-blue-600 rounded-t-sm h-[90%]"></div><div class="w-full bg-blue-200 rounded-t-sm h-[50%]"></div>
+
+                    <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+                        Penanganan Gangguan TIK, <span class="text-blue-600">Terukur &amp; Cepat.</span>
+                    </h1>
+
+                    <p class="text-slate-600 text-base sm:text-lg xl:text-xl leading-relaxed max-w-2xl">
+                        SIGELATIK mencatat, menugaskan, dan memantau tiket laporan gangguan layanan TIK perangkat daerah secara transparan dalam satu pintu.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+                        <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-2.5 bg-blue-600 text-white px-7 py-4 rounded-xl text-sm sm:text-base font-semibold hover:bg-blue-700 transition-colors shadow-sm">
+                            <i class="fas fa-plus-circle"></i> Buat Tiket Baru
+                        </a>
+                        <a href="#lacak-tiket" class="inline-flex items-center justify-center gap-2.5 bg-white border border-slate-300 text-slate-700 px-7 py-4 rounded-xl text-sm sm:text-base font-semibold hover:bg-slate-50 hover:border-slate-400 transition-colors">
+                            <i class="fas fa-search text-slate-400"></i> Lacak Status Tiket
+                        </a>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-x-7 gap-y-2.5 pt-4 text-xs sm:text-sm font-medium text-slate-500 border-t border-slate-100">
+                        <span class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500"></i> Terintegrasi OPD</span>
+                        <span class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500"></i> Update Real-time</span>
+                        <span class="flex items-center gap-2"><i class="fas fa-check-circle text-emerald-500"></i> SLA Terpantau</span>
+                    </div>
+                </div>
+
+                <!-- Kanan: Status Layanan TIK (System Status Board) -->
+                <div class="lg:col-span-6 w-full">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                        <!-- Header Status -->
+                        <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                                    <i class="fas fa-server text-sm"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-sm sm:text-base font-bold leading-tight">Status Layanan</h3>
+                                    <p class="text-[11px] text-slate-400">Pemantauan Infrastruktur Pemprov Kaltim</p>
                                 </div>
                             </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                Sistem Normal
+                            </span>
+                        </div>
+
+                        <!-- Daftar Layanan -->
+                        <div class="divide-y divide-slate-100 px-5 sm:px-6">
+                            <!-- Item 1 -->
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i class="fas fa-network-wired text-slate-400 w-5 text-center"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 truncate">Jaringan Intra Pemprov</p>
+                                        <p class="text-xs text-slate-500 truncate">Konektivitas Fiber Optik &amp; LAN OPD</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Normal
+                                </span>
+                            </div>
+
+                            <!-- Item 2 -->
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i class="fas fa-globe text-slate-400 w-5 text-center"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 truncate">Portal Web &amp; Hosting OPD</p>
+                                        <p class="text-xs text-slate-500 truncate">Subdomain kaltimprov.go.id</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Normal
+                                </span>
+                            </div>
+
+                            <!-- Item 3 -->
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i class="fas fa-envelope text-slate-400 w-5 text-center"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 truncate">Email Dinas &amp; Mail Server</p>
+                                        <p class="text-xs text-slate-500 truncate">Layanan surat elektronik resmi</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Normal
+                                </span>
+                            </div>
+
+                            <!-- Item 4 -->
+                            <div class="py-3.5 flex items-center justify-between gap-4">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <i class="fas fa-shield-alt text-slate-400 w-5 text-center"></i>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-slate-800 truncate">Akses VPN &amp; Sertifikat Elektronik</p>
+                                        <p class="text-xs text-slate-500 truncate">Keamanan akses jarak jauh &amp; TTE</p>
+                                    </div>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Pemeliharaan
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Footer Status -->
+                        <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span class="flex items-center gap-1.5">
+                                <i class="far fa-clock text-slate-400"></i> Jam Layanan: Senin–Jumat, 08.00–16.00 WITA
+                            </span>
+                            <span class="font-semibold text-slate-700">Uptime 99.8%</span>
                         </div>
                     </div>
                 </div>
-                <!-- Box Terapung -->
-                <div class="absolute -bottom-6 -left-6 bg-white p-3 rounded-xl shadow-lg border border-gray-100 flex items-center gap-3 z-20 animate-bounce" style="animation-duration: 3s;">
-                    <div class="w-8 h-8 rounded-full bg-green-100 text-green-500 flex items-center justify-center"><i class="fas fa-check"></i></div>
-                    <div><p class="text-xs font-bold text-[#1a3668]">Tiket terselesaikan</p><p class="text-[10px] text-gray-500">Rata-rata 2.4 jam</p></div>
-                </div>
             </div>
-        </div>
 
-        <!-- Box Lacak Tiket Tengah -->
-        <div class="w-full max-w-4xl bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 p-6 md:p-8 mt-20 relative z-20 flex flex-col md:flex-row items-center gap-6">
-            <div class="flex gap-4 items-start w-full md:w-1/3">
-                <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0"><i class="fas fa-search"></i></div>
-                <div>
-                    <h3 class="text-sm font-bold text-[#1a3668]">Lacak Status Tiket</h3>
-                    <p class="text-xs text-gray-500 mt-1">Cek perkembangan layanan tanpa perlu masuk.</p>
+            <!-- Box Lacak Tiket Full-Width -->
+            <div id="lacak-tiket" class="scroll-mt-24 mt-14 lg:mt-20 bg-slate-900 rounded-2xl p-6 sm:p-8 lg:p-10 shadow-lg border border-slate-800">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+                    <div class="lg:col-span-5 flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0 text-lg">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white">Lacak Status Tiket Anda</h2>
+                            <p class="text-sm text-slate-400 mt-1 leading-relaxed">
+                                Masukkan nomor tiket untuk memantau progres penanganan tanpa perlu login.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7">
+                        <form action="{{ route('ticket.track') }}" method="POST" class="flex flex-col sm:flex-row gap-3.5">
+                            @csrf
+                            <div class="relative flex-1">
+                                <i class="fas fa-ticket-alt absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
+                                <input
+                                    type="text"
+                                    name="ticket_number"
+                                    value="{{ old('ticket_number') }}"
+                                    placeholder="Contoh: HD-2610-0142"
+                                    required
+                                    class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 rounded-xl pl-12 pr-4 py-4 text-sm sm:text-base font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                            </div>
+                            <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-xl text-sm sm:text-base font-semibold transition-colors shrink-0 flex items-center justify-center gap-2 cursor-pointer">
+                                Cari Tiket <i class="fas fa-arrow-right text-xs"></i>
+                            </button>
+                        </form>
+                        @error('ticket_number')
+                            <p class="text-xs sm:text-sm text-red-400 mt-2.5"><i class="fas fa-exclamation-circle mr-1"></i> {{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
-            </div>
-            <div class="w-full md:w-2/3 flex flex-col sm:flex-row gap-3">
-                <form action="{{ route('ticket.track') }}" method="POST" class="w-full md:w-2/3 flex flex-col sm:flex-row gap-3">
-                @csrf
-                <div class="relative flex-1">
-                    <i class="fas fa-ticket-alt absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                    <input
-                        type="text" 
-                        name="ticket_number" 
-                        value="{{ old('ticket_number') }}"
-                        placeholder="Nomor tiket, mis. HD-2610-0142" 
-                        required
-                        class="w-full bg-gray-50 border border-gray-200 rounded-lg pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
-                </div>
-                <button class="bg-[#1a3668] text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-[#112445] transition-colors shrink-0">
-                    Cari Tiket
-                </button>
-                </form>
             </div>
         </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- 3. PENJELASAN 3 LANGKAH -->
+    <!-- 3. ALUR PENANGANAN (3 LANGKAH) -->
     <!-- ========================================== -->
-    <section id="tentang" class="scroll-mt-20 py-16 px-6 md:px-16 bg-white flex justify-center">
-        <div class="max-w-6xl w-full flex flex-col lg:flex-row gap-12 items-center">
-            
-            <!-- Teks Kiri -->
-            <div class="flex-1 max-w-md">
-                <h2 class="text-3xl md:text-4xl font-bold text-[#1a3668] leading-tight mb-4">
-                    Satu Sistem untuk Setiap Gangguan Layanan TIK
-                </h2>
-                
-                <p class="text-gray-500 text-sm mb-8 leading-relaxed">
-                    SIGELATIK (Sistem Informasi Gangguan Layanan TIK) menerima laporan gangguan dari perangkat daerah di lingkup Pemerintah Provinsi Kalimantan Timur, lalu memantaunya hingga selesai dalam tiga langkah.
-                </p>
-                
-                <a href="{{ route('login') }}" class="bg-[#1a3668] text-white px-6 py-3 rounded-lg text-sm font-semibold hover:bg-[#112445] transition-colors inline-flex items-center gap-2">
-                    Mulai Buat Tiket <i class="fas fa-arrow-right"></i>
+    <section id="tentang" class="scroll-mt-20 py-20 lg:py-24 bg-slate-50 border-b border-slate-200">
+        <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 lg:mb-14">
+                <div class="max-w-2xl">
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-600">Alur Layanan</span>
+                    <h2 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">
+                        Satu Sistem untuk Setiap Gangguan TIK
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+                        SIGELATIK menerima laporan gangguan dari perangkat daerah di lingkup Pemerintah Provinsi Kalimantan Timur dan memantaunya hingga tuntas dalam tiga tahap.
+                    </p>
+                </div>
+                <a href="{{ route('login') }}" class="inline-flex items-center gap-2 text-sm sm:text-base font-semibold text-blue-600 hover:text-blue-700 shrink-0">
+                    Mulai Buat Tiket <i class="fas fa-arrow-right text-xs"></i>
                 </a>
             </div>
 
-            <!-- Kartu Kanan (3 Steps) -->
-            <div class="flex-1 flex flex-col sm:flex-row gap-4 w-full">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
                 <!-- Step 1 -->
-                <div class="bg-gray-50 border border-gray-100 p-6 rounded-2xl flex-1 hover:shadow-md transition-shadow">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fas fa-ticket-alt"></i></div>
-                        <span class="text-2xl font-bold text-gray-200">01</span>
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <i class="fas fa-file-alt text-xl"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-md">LANGKAH 01</span>
                     </div>
-                    <h3 class="text-[#1a3668] font-bold mb-2">Buat Tiket</h3>
-                    <p class="text-xs text-gray-500">Isi formulir permohonan dan jelaskan kendala yang Anda alami.</p>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">Buat Tiket Laporan</h3>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Pilih kategori layanan, lengkapi detail kendala beserta lampiran pendukung pada formulir permohonan.
+                    </p>
                 </div>
+
                 <!-- Step 2 -->
-                <div class="bg-gray-50 border border-gray-100 p-6 rounded-2xl flex-1 hover:shadow-md transition-shadow">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-10 h-10 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="far fa-clock"></i></div>
-                        <span class="text-2xl font-bold text-gray-200">02</span>
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i class="fas fa-tools text-xl"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-md">LANGKAH 02</span>
                     </div>
-                    <h3 class="text-[#1a3668] font-bold mb-2">Tim Memproses</h3>
-                    <p class="text-xs text-gray-500">Petugas terkait menerima dan menindaklanjuti permohonan Anda.</p>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">Verifikasi &amp; Penanganan</h3>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Tiket diteruskan ke bidang teknis terkait. Petugas menindaklanjuti sesuai tingkat prioritas dan SLA.
+                    </p>
                 </div>
+
                 <!-- Step 3 -->
-                <div class="bg-gray-50 border border-gray-100 p-6 rounded-2xl flex-1 hover:shadow-md transition-shadow">
-                    <div class="flex justify-between items-start mb-4">
-                        <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center"><i class="fas fa-check"></i></div>
-                        <span class="text-2xl font-bold text-gray-200">03</span>
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i class="fas fa-check-double text-xl"></i>
+                        </div>
+                        <span class="font-mono text-xs font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-md">LANGKAH 03</span>
                     </div>
-                    <h3 class="text-[#1a3668] font-bold mb-2">Masalah Selesai</h3>
-                    <p class="text-xs text-gray-500">Dapatkan notifikasi dan konfirmasi saat solusi telah diberikan.</p>
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">Konfirmasi &amp; Selesai</h3>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Pelapor menerima notifikasi penyelesaian beserta catatan solusi dan dapat menutup tiket.
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- 4. STATISTIK LAYANAN -->
+    <!-- 4. STATISTIK LAYANAN (REAL CHART.JS) -->
     <!-- ========================================== -->
-    <section id="statistik" class="scroll-mt-20 py-16 px-6 md:px-16 bg-[#f8fbff] flex justify-center">
-        <div class="max-w-6xl w-full">
-            <div class="flex flex-col md:flex-row justify-between items-end mb-10 gap-4">
+    <section id="statistik" class="scroll-mt-20 py-20 lg:py-24 bg-white border-b border-slate-200">
+        <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div class="flex flex-col md:flex-row justify-between md:items-end mb-12 gap-4">
                 <div>
-                    <div class="text-[10px] font-bold text-blue-600 uppercase tracking-wider mb-2">STATISTIK LAYANAN</div>
-                    <h2 class="text-3xl font-bold text-[#1a3668]">Ringkasan Permohonan Tiket</h2>
+                    <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-600">Statistik Layanan</span>
+                    <h2 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">Ringkasan Permohonan Tiket</h2>
                 </div>
-                <p class="text-sm text-gray-500 text-right max-w-xs">Data ringkas permohonan layanan teknologi informasi berdasarkan tiket yang diterima.</p>
+                <p class="text-sm sm:text-base text-slate-500 md:text-right max-w-md">
+                    Transparansi data permohonan layanan TIK berdasarkan kategori, prioritas, dan status penanganan.
+                </p>
             </div>
 
-            <!-- Tiga Kotak Donut Chart (Disimulasikan dengan HTML CSS bulat) -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- 3 Donut Charts -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
                 <!-- Kategori -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
-                    <h3 class="text-sm font-bold text-[#1a3668]">Total Tiket Berdasarkan Kategori</h3>
-                    <p class="text-[10px] text-gray-400 mb-6">Distribusi jenis layanan</p>
-                    <div class="flex items-center justify-between mt-auto">
-                        <!-- CSS Donut Circle -->
-                        <div class="relative w-24 h-24 rounded-full border-[10px] border-cyan-400 border-r-purple-400 border-b-gray-300 border-l-blue-600 flex items-center justify-center">
-                            <div class="text-center">
-                                <div class="text-xl font-bold text-[#1a3668] leading-none">126</div>
-                                <div class="text-[8px] text-gray-400 mt-1">Total Tiket</div>
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 sm:p-7 flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Berdasarkan Kategori</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Distribusi jenis layanan TIK</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-6 mt-auto">
+                        <div class="relative w-32 h-32 shrink-0">
+                            <canvas id="kategoriChart"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-xl font-extrabold text-slate-900 leading-none">126</span>
+                                <span class="text-[11px] text-slate-500 mt-1">Tiket</span>
                             </div>
                         </div>
-                        <div class="text-xs space-y-2">
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Aplikasi & W...</span><span class="font-bold text-gray-700">48</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Jaringan & Int...</span><span class="font-bold text-gray-700">34</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-purple-400"></span> Perangkat TIK</span><span class="font-bold text-gray-700">26</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-gray-300"></span> Lainnya</span><span class="font-bold text-gray-700">18</span></div>
+                        <div class="w-full flex-1 text-sm space-y-2.5">
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600 shrink-0"></span> Aplikasi &amp; Web</span><span class="font-bold text-slate-900">48</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500 shrink-0"></span> Jaringan</span><span class="font-bold text-slate-900">34</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500 shrink-0"></span> Perangkat TIK</span><span class="font-bold text-slate-900">26</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300 shrink-0"></span> Lainnya</span><span class="font-bold text-slate-900">18</span></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Prioritas -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
-                    <h3 class="text-sm font-bold text-[#1a3668]">Total Tiket Berdasarkan Prioritas</h3>
-                    <p class="text-[10px] text-gray-400 mb-6">Tingkat urgensi permohonan</p>
-                    <div class="flex items-center justify-between mt-auto">
-                        <div class="relative w-24 h-24 rounded-full border-[10px] border-orange-400 border-t-green-500 border-r-orange-400 border-b-orange-400 border-l-red-500 flex items-center justify-center">
-                            <div class="text-center">
-                                <div class="text-xl font-bold text-[#1a3668] leading-none">127</div>
-                                <div class="text-[8px] text-gray-400 mt-1">Total Tiket</div>
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 sm:p-7 flex flex-col">
+                    <div class="mb-6">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Berdasarkan Prioritas</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Tingkat urgensi permohonan</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-6 mt-auto">
+                        <div class="relative w-32 h-32 shrink-0">
+                            <canvas id="prioritasChart"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-xl font-extrabold text-slate-900 leading-none">127</span>
+                                <span class="text-[11px] text-slate-500 mt-1">Tiket</span>
                             </div>
                         </div>
-                        <div class="text-xs space-y-2">
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-green-500"></span> Rendah</span><span class="font-bold text-gray-700">28</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-orange-400"></span> Sedang</span><span class="font-bold text-gray-700">57</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-orange-600"></span> Tinggi</span><span class="font-bold text-gray-700">32</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-red-500"></span> Darurat</span><span class="font-bold text-gray-700">10</span></div>
+                        <div class="w-full flex-1 text-sm space-y-2.5">
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0"></span> Rendah</span><span class="font-bold text-slate-900">28</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 shrink-0"></span> Sedang</span><span class="font-bold text-slate-900">57</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-orange-500 shrink-0"></span> Tinggi</span><span class="font-bold text-slate-900">32</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 shrink-0"></span> Darurat</span><span class="font-bold text-slate-900">10</span></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Status -->
-                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
-                    <h3 class="text-sm font-bold text-[#1a3668]">Total Tiket Berdasarkan Status</h3>
-                    <p class="text-[10px] text-gray-400 mb-6">Perkembangan penanganan tiket</p>
-                    <div class="flex items-center justify-between mt-auto">
-                        <div class="relative w-24 h-24 rounded-full border-[10px] border-green-500 border-b-blue-500 border-l-yellow-400 border-t-green-500 flex items-center justify-center">
-                            <div class="text-center">
-                                <div class="text-xl font-bold text-[#1a3668] leading-none">127</div>
-                                <div class="text-[8px] text-gray-400 mt-1">Total Tiket</div>
+                <div class="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 sm:p-7 flex flex-col md:col-span-2 xl:col-span-1">
+                    <div class="mb-6">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Berdasarkan Status</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Progres penanganan tiket</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-6 mt-auto">
+                        <div class="relative w-32 h-32 shrink-0">
+                            <canvas id="statusChart"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-xl font-extrabold text-slate-900 leading-none">127</span>
+                                <span class="text-[11px] text-slate-500 mt-1">Tiket</span>
                             </div>
                         </div>
-                        <div class="text-xs space-y-2">
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-green-500"></span> Selesai</span><span class="font-bold text-gray-700">66</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Diproses</span><span class="font-bold text-gray-700">32</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Menunggu</span><span class="font-bold text-gray-700">19</span></div>
-                            <div class="flex items-center justify-between gap-4"><span class="flex items-center gap-2 text-gray-500"><span class="w-2 h-2 rounded-full bg-red-500"></span> Ditolak</span><span class="font-bold text-gray-700">10</span></div>
+                        <div class="w-full flex-1 text-sm space-y-2.5">
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 shrink-0"></span> Selesai</span><span class="font-bold text-slate-900">66</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500 shrink-0"></span> Diproses</span><span class="font-bold text-slate-900">32</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 shrink-0"></span> Menunggu</span><span class="font-bold text-slate-900">19</span></div>
+                            <div class="flex items-center justify-between gap-3"><span class="flex items-center gap-2 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 shrink-0"></span> Ditolak</span><span class="font-bold text-slate-900">10</span></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Chart Kotak Panjang History -->
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-6">
-                <div class="flex justify-between items-center mb-6">
+            <!-- History Line Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 mt-6 lg:mt-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                     <div>
-                        <h3 class="text-sm font-bold text-[#1a3668]">History Ticket Permohonan</h3>
-                        <p class="text-[10px] text-gray-400">Jumlah tiket masuk setiap bulan selama tahun berjalan</p>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Tiket Permohonan</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Tren tiket masuk per bulan selama tahun berjalan</p>
                     </div>
-                    <div class="px-3 py-1 bg-blue-50 text-blue-600 rounded-md text-[10px] font-bold flex items-center gap-1.5 border border-blue-100">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-50 text-blue-700 rounded-lg text-xs sm:text-sm font-semibold border border-blue-100 self-start sm:self-auto">
                         <i class="fas fa-ticket-alt"></i> 127 tiket tahun ini
                     </div>
                 </div>
-                <div class="w-full h-48">
+                <div class="relative w-full h-64 sm:h-72">
                     <canvas id="historyChart"></canvas>
                 </div>
             </div>
-            
         </div>
     </section>
 
     <!-- ========================================== -->
     <!-- 5. DIREKTORI LAYANAN -->
     <!-- ========================================== -->
-    <section id="layanan" class="scroll-mt-20 py-16 px-6 md:px-16 bg-white flex flex-col items-center">
-        <div class="text-center mb-10 max-w-xl">
-            <div class="text-[10px] font-bold text-blue-600 uppercase tracking-wider mb-2">DIREKTORI LAYANAN</div>
-            <h2 class="text-3xl font-bold text-[#1a3668] mb-4">Temukan Layanan yang Anda Butuhkan</h2>
-            <p class="text-sm text-gray-500">Pilih kategori layanan sesuai kebutuhan perangkat daerah Anda. Tim kami siap membantu setiap kendala teknologi informasi.</p>
-        </div>
-
-        <div class="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            
-            <!-- Bidang 1 -->
-            <div class="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5"><i class="fas fa-code"></i></div>
-                <h3 class="text-lg font-bold text-[#1a3668] mb-1">Bidang Layanan Aplikasi</h3>
-                <p class="text-[11px] text-gray-400 mb-4 pb-4 border-b border-gray-100">Sub-Bidang e-Government • 4 layanan</p>
-                <div class="space-y-3 mb-6 text-sm text-gray-600">
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Akun & email dinas</div>
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Subdomain & hosting</div>
-                </div>
-                <a href="#" class="text-xs font-bold text-[#1a3668] hover:text-blue-600 transition-colors">Lihat semua layanan <i class="fas fa-chevron-right ml-1"></i></a>
+    <section id="layanan" class="scroll-mt-20 py-20 lg:py-24 bg-slate-50">
+        <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div class="text-center max-w-2xl mx-auto mb-12 lg:mb-14">
+                <span class="text-xs sm:text-sm font-bold uppercase tracking-wider text-blue-600">Direktori Layanan</span>
+                <h2 class="text-2xl sm:text-3xl xl:text-4xl font-extrabold text-slate-900 mt-2 tracking-tight">Temukan Layanan yang Anda Butuhkan</h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-3">
+                    Pilih bidang layanan sesuai kendala perangkat daerah Anda. Setiap tiket akan langsung diarahkan ke tim teknis yang tepat.
+                </p>
             </div>
 
-            <!-- Bidang 2 -->
-            <div class="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center mb-5"><i class="fas fa-network-wired"></i></div>
-                <h3 class="text-lg font-bold text-[#1a3668] mb-1">Bidang Infrastruktur Jaringan</h3>
-                <p class="text-[11px] text-gray-400 mb-4 pb-4 border-b border-gray-100">Sub-Bidang Jaringan & Server • 4 layanan</p>
-                <div class="space-y-3 mb-6 text-sm text-gray-600">
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Gangguan LAN / WLAN</div>
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Akses VPN</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Bidang 1 -->
+                <div class="bg-white border border-slate-200 hover:border-blue-300 hover:shadow-md transition-all rounded-2xl p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fas fa-code text-xl"></i></div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">4 Layanan</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Bidang Layanan Aplikasi</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5 pb-4 border-b border-slate-100">Sub-Bidang e-Government</p>
+                    <ul class="space-y-2.5 mb-6 text-sm sm:text-base text-slate-600">
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-blue-600 text-xs"></i> Akun &amp; email dinas</li>
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-blue-600 text-xs"></i> Subdomain &amp; hosting</li>
+                    </ul>
+                    <a href="{{ url('/layanan') }}" class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                        Lihat semua layanan <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <a href="#" class="text-xs font-bold text-[#1a3668] hover:text-blue-600 transition-colors">Lihat semua layanan <i class="fas fa-chevron-right ml-1"></i></a>
-            </div>
 
-            <!-- Bidang 3 -->
-            <div class="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-5"><i class="fas fa-shield-alt"></i></div>
-                <h3 class="text-lg font-bold text-[#1a3668] mb-1">Bidang Keamanan Informasi</h3>
-                <p class="text-[11px] text-gray-400 mb-4 pb-4 border-b border-gray-100">Sub-Bidang Persandian • 4 layanan</p>
-                <div class="space-y-3 mb-6 text-sm text-gray-600">
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Sertifikat elektronik</div>
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Insiden keamanan</div>
+                <!-- Bidang 2 -->
+                <div class="bg-white border border-slate-200 hover:border-cyan-300 hover:shadow-md transition-all rounded-2xl p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center"><i class="fas fa-network-wired text-xl"></i></div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">4 Layanan</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Bidang Infrastruktur Jaringan</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5 pb-4 border-b border-slate-100">Sub-Bidang Jaringan &amp; Server</p>
+                    <ul class="space-y-2.5 mb-6 text-sm sm:text-base text-slate-600">
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-cyan-600 text-xs"></i> Gangguan LAN / WLAN</li>
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-cyan-600 text-xs"></i> Akses VPN</li>
+                    </ul>
+                    <a href="{{ url('/layanan') }}" class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                        Lihat semua layanan <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <a href="#" class="text-xs font-bold text-[#1a3668] hover:text-blue-600 transition-colors">Lihat semua layanan <i class="fas fa-chevron-right ml-1"></i></a>
-            </div>
 
-            <!-- Bidang 4 -->
-            <div class="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-5"><i class="fas fa-chart-pie"></i></div>
-                <h3 class="text-lg font-bold text-[#1a3668] mb-1">Bidang Statistik & Data</h3>
-                <p class="text-[11px] text-gray-400 mb-4 pb-4 border-b border-gray-100">Sub-Bidang Statistik Sektoral • 4 layanan</p>
-                <div class="space-y-3 mb-6 text-sm text-gray-600">
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Satu Data Daerah</div>
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Permintaan data</div>
+                <!-- Bidang 3 -->
+                <div class="bg-white border border-slate-200 hover:border-violet-300 hover:shadow-md transition-all rounded-2xl p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center"><i class="fas fa-shield-alt text-xl"></i></div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">4 Layanan</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Bidang Keamanan Informasi</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5 pb-4 border-b border-slate-100">Sub-Bidang Persandian</p>
+                    <ul class="space-y-2.5 mb-6 text-sm sm:text-base text-slate-600">
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-violet-600 text-xs"></i> Sertifikat elektronik</li>
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-violet-600 text-xs"></i> Insiden keamanan</li>
+                    </ul>
+                    <a href="{{ url('/layanan') }}" class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                        Lihat semua layanan <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <a href="#" class="text-xs font-bold text-[#1a3668] hover:text-blue-600 transition-colors">Lihat semua layanan <i class="fas fa-chevron-right ml-1"></i></a>
-            </div>
 
-            <!-- Bidang 5 -->
-            <div class="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center mb-5"><i class="far fa-newspaper"></i></div>
-                <h3 class="text-lg font-bold text-[#1a3668] mb-1">Bidang Humas & Publik</h3>
-                <p class="text-[11px] text-gray-400 mb-4 pb-4 border-b border-gray-100">Sub-Bidang Layanan Informasi • 4 layanan</p>
-                <div class="space-y-3 mb-6 text-sm text-gray-600">
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Portal PPID</div>
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Konten website</div>
+                <!-- Bidang 4 -->
+                <div class="bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md transition-all rounded-2xl p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-chart-pie text-xl"></i></div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">4 Layanan</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Bidang Statistik &amp; Data</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5 pb-4 border-b border-slate-100">Sub-Bidang Statistik Sektoral</p>
+                    <ul class="space-y-2.5 mb-6 text-sm sm:text-base text-slate-600">
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-emerald-600 text-xs"></i> Satu Data Daerah</li>
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-emerald-600 text-xs"></i> Permintaan data</li>
+                    </ul>
+                    <a href="{{ url('/layanan') }}" class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                        Lihat semua layanan <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <a href="#" class="text-xs font-bold text-[#1a3668] hover:text-blue-600 transition-colors">Lihat semua layanan <i class="fas fa-chevron-right ml-1"></i></a>
-            </div>
 
-            <!-- Bidang 6 -->
-            <div class="bg-white border border-gray-100 shadow-sm hover:shadow-md transition-shadow rounded-2xl p-6">
-                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5"><i class="fas fa-desktop"></i></div>
-                <h3 class="text-lg font-bold text-[#1a3668] mb-1">Bidang Perangkat Pengguna</h3>
-                <p class="text-[11px] text-gray-400 mb-4 pb-4 border-b border-gray-100">Sub-Bidang Dukungan Pengguna • 4 layanan</p>
-                <div class="space-y-3 mb-6 text-sm text-gray-600">
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Perbaikan komputer</div>
-                    <div class="flex items-center gap-3"><div class="w-4 h-4 rounded-full border border-gray-300 flex items-center justify-center"><i class="fas fa-check text-[8px] text-gray-300"></i></div> Printer & scanner</div>
+                <!-- Bidang 5 -->
+                <div class="bg-white border border-slate-200 hover:border-orange-300 hover:shadow-md transition-all rounded-2xl p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i class="far fa-newspaper text-xl"></i></div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">4 Layanan</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Bidang Humas &amp; Publik</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5 pb-4 border-b border-slate-100">Sub-Bidang Layanan Informasi</p>
+                    <ul class="space-y-2.5 mb-6 text-sm sm:text-base text-slate-600">
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-orange-600 text-xs"></i> Portal PPID</li>
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-orange-600 text-xs"></i> Konten website</li>
+                    </ul>
+                    <a href="{{ url('/layanan') }}" class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                        Lihat semua layanan <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
                 </div>
-                <a href="#" class="text-xs font-bold text-[#1a3668] hover:text-blue-600 transition-colors">Lihat semua layanan <i class="fas fa-chevron-right ml-1"></i></a>
-            </div>
 
+                <!-- Bidang 6 -->
+                <div class="bg-white border border-slate-200 hover:border-indigo-300 hover:shadow-md transition-all rounded-2xl p-6 sm:p-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-5">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fas fa-desktop text-xl"></i></div>
+                        <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-md">4 Layanan</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Bidang Perangkat Pengguna</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5 mb-5 pb-4 border-b border-slate-100">Sub-Bidang Dukungan Pengguna</p>
+                    <ul class="space-y-2.5 mb-6 text-sm sm:text-base text-slate-600">
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-indigo-600 text-xs"></i> Perbaikan komputer</li>
+                        <li class="flex items-center gap-2.5"><i class="fas fa-check text-indigo-600 text-xs"></i> Printer &amp; scanner</li>
+                    </ul>
+                    <a href="{{ url('/layanan') }}" class="mt-auto inline-flex items-center gap-1.5 text-sm font-bold text-blue-600 hover:text-blue-700">
+                        Lihat semua layanan <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- ========================================== -->
     <!-- 6. FOOTER -->
     <!-- ========================================== -->
-    <footer class="bg-[#112040] text-gray-300 py-12 px-6 md:px-16 flex justify-center">
-        <div class="max-w-6xl w-full flex flex-col md:flex-row justify-between gap-10">
-            <!-- Footer Kiri -->
-            <div class="max-w-sm">
-                <div class="flex items-center gap-3 mb-4">
-                    <img src="{{ asset('img/logofavicon.png') }}" alt="Logo" class="w-10 h-10 object-contain">
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800">
+        <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div class="md:col-span-5">
+                <div class="flex items-center gap-3.5 mb-4">
+                    <img src="{{ asset('img/logofavicon.png') }}" alt="Logo SIGELATIK" class="w-10 h-10 object-contain">
                     <div>
-                        <h1 class="text-[15px] font-bold text-white leading-none">SIGELATIK</h1>
-                        <p class="text-[9px] text-gray-400">Sistem Informasi Gangguan Layanan<br>TIK</p>
+                        <span class="block text-base font-extrabold text-white font-heading leading-none">SIGELATIK</span>
+                        <span class="block text-xs text-slate-400 mt-1">Sistem Informasi Gangguan Layanan TIK</span>
                     </div>
                 </div>
-                <p class="text-sm text-gray-400 leading-relaxed">
-                    Sistem Informasi Gangguan Layanan TIK untuk pelayanan publik yang lebih cepat dan terukur.
+                <p class="text-sm sm:text-base text-slate-400 leading-relaxed max-w-md">
+                    Portal terpadu pelaporan dan pemantauan gangguan layanan TIK untuk mendukung operasional perangkat daerah yang cepat dan terukur.
                 </p>
             </div>
 
-            <!-- Footer Kanan (Link) -->
-            <div class="flex flex-col sm:flex-row gap-12 md:gap-24">
-                <div>
-                    <h4 class="text-white font-bold mb-4 text-sm">Tautan Cepat</h4>
-                    <ul class="space-y-3 text-sm text-gray-400">
-                        <li><a href="#" class="hover:text-white transition-colors">Direktori Layanan</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Lacak Tiket</a></li>
-                        <li><a href="#" class="hover:text-white transition-colors">Tentang SIGELATIK</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <h4 class="text-white font-bold mb-4 text-sm">Pusat Bantuan</h4>
-                    <ul class="space-y-3 text-sm text-gray-400">
-                        <li class="flex items-center gap-2"><i class="far fa-envelope"></i> helpdesk@sigelatik.go.id</li>
-                        <li class="flex items-center gap-2"><i class="far fa-clock"></i> Senin–Jumat, 08.00–16.00</li>
-                    </ul>
-                </div>
+            <div class="md:col-span-3">
+                <h4 class="text-white font-bold mb-4 text-sm sm:text-base">Tautan Cepat</h4>
+                <ul class="space-y-3 text-sm sm:text-base text-slate-400">
+                    <li><a href="#layanan" class="hover:text-white transition-colors">Direktori Layanan</a></li>
+                    <li><a href="#lacak-tiket" class="hover:text-white transition-colors">Lacak Tiket</a></li>
+                    <li><a href="#statistik" class="hover:text-white transition-colors">Statistik Layanan</a></li>
+                    <li><a href="#tentang" class="hover:text-white transition-colors">Tentang SIGELATIK</a></li>
+                </ul>
+            </div>
+
+            <div class="md:col-span-4">
+                <h4 class="text-white font-bold mb-4 text-sm sm:text-base">Pusat Bantuan</h4>
+                <ul class="space-y-3 text-sm sm:text-base text-slate-400">
+                    <li class="flex items-center gap-3"><i class="far fa-envelope text-blue-400"></i> helpdesk@sigelatik.go.id</li>
+                    <li class="flex items-center gap-3"><i class="far fa-clock text-blue-400"></i> Senin–Jumat, 08.00–16.00 WITA</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="bg-slate-950 border-t border-slate-800/80">
+            <div class="w-full max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12 py-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs sm:text-sm text-slate-500">
+                <p>&copy; 2026 SIGELATIK - Dinas Komunikasi dan Informatika. Hak cipta dilindungi.</p>
+                <p class="flex items-center gap-2 text-slate-400"><i class="fas fa-shield-alt text-emerald-500"></i> Sistem aman dan terpercaya</p>
             </div>
         </div>
     </footer>
-    <!-- Latar belakang gelap full width -->
-    <div class="bg-[#0b152b] w-full flex justify-center">
-        <!-- Konten dibatasi lebarnya agar sejajar dengan atas -->
-        <div class="text-center md:text-left py-4 px-6 md:px-16 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400 max-w-6xl w-full">
-            <p>&copy; 2026 SIGELATIK - Dinas Komunikasi dan Informatika. Hak cipta dilindungi.</p>
-            <p class="mt-2 md:mt-0 flex items-center gap-2"><i class="fas fa-shield-alt"></i> Sistem aman dan terpercaya</p>
-        </div>
-    </div>
 
-    <!-- Script Chart.js -->
+    <!-- ========================================== -->
+    <!-- SCRIPTS -->
+    <!-- ========================================== -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const ctx = document.getElementById('historyChart').getContext('2d');
-            
-            // Gradient untuk area di bawah garis
-            let gradient = ctx.createLinearGradient(0, 0, 0, 200);
-            gradient.addColorStop(0, 'rgba(37, 99, 235, 0.2)'); // blue-600 opacity
-            gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+        document.addEventListener('DOMContentLoaded', function () {
+            // 1. Mobile Menu Toggle
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
 
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'],
-                    datasets: [{
-                        label: 'Tiket Masuk',
-                        data: [1, 3, 2, 5, 3, 8, 6, 12, 4, 7, 9, 3],
-                        borderColor: '#2563eb', // text-blue-600
-                        backgroundColor: gradient,
-                        borderWidth: 2,
-                        pointBackgroundColor: '#ffffff',
-                        pointBorderColor: '#2563eb',
-                        pointBorderWidth: 2,
-                        pointRadius: 0, // Sembunyikan titik seperti desain
-                        pointHoverRadius: 4,
-                        fill: true,
-                        tension: 0.4 // Membuat garis melengkung (smooth curve)
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false } // Sembunyikan legenda
+            // 2. Helper untuk Doughnut Chart
+            function createDoughnut(canvasId, labels, data, colors) {
+                const el = document.getElementById(canvasId);
+                if (!el) return;
+                new Chart(el.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: colors,
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 12,
-                            ticks: { stepSize: 3, color: '#9ca3af', font: { size: 10 } },
-                            border: { display: false, dash: [4, 4] },
-                            grid: { color: '#f3f4f6', tickLength: 0 }
-                        },
-                        x: {
-                            ticks: { color: '#9ca3af', font: { size: 10 } },
-                            border: { display: false },
-                            grid: { display: true, color: '#f3f4f6', drawOnChartArea: true, drawTicks: false, tickLength: 0, borderDash: [4, 4] }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        cutout: '72%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                padding: 10,
+                                cornerRadius: 6,
+                                titleFont: { size: 12 },
+                                bodyFont: { size: 12 }
+                            }
                         }
+                    }
+                });
+            }
+
+            createDoughnut('kategoriChart', ['Aplikasi & Web', 'Jaringan', 'Perangkat TIK', 'Lainnya'], [48, 34, 26, 18], ['#2563eb', '#06b6d4', '#8b5cf6', '#cbd5e1']);
+            createDoughnut('prioritasChart', ['Rendah', 'Sedang', 'Tinggi', 'Darurat'], [28, 57, 32, 10], ['#10b981', '#fbbf24', '#f97316', '#ef4444']);
+            createDoughnut('statusChart', ['Selesai', 'Diproses', 'Menunggu', 'Ditolak'], [66, 32, 19, 10], ['#10b981', '#3b82f6', '#fbbf24', '#ef4444']);
+
+            // 3. History Line Chart
+            const historyEl = document.getElementById('historyChart');
+            if (historyEl) {
+                const ctx = historyEl.getContext('2d');
+                const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+                gradient.addColorStop(0, 'rgba(37, 99, 235, 0.18)');
+                gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'],
+                        datasets: [{
+                            label: 'Tiket Masuk',
+                            data: [1, 3, 2, 5, 3, 8, 6, 12, 4, 7, 9, 3],
+                            borderColor: '#2563eb',
+                            backgroundColor: gradient,
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#2563eb',
+                            pointBorderWidth: 2,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.35
+                        }]
                     },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index',
-                    },
-                }
-            });
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: '#0f172a',
+                                padding: 10,
+                                cornerRadius: 8
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 12,
+                                ticks: { stepSize: 3, color: '#64748b', font: { size: 12 } },
+                                border: { display: false },
+                                grid: { color: '#f1f5f9' }
+                            },
+                            x: {
+                                ticks: { color: '#64748b', font: { size: 12 } },
+                                border: { display: false },
+                                grid: { display: false }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            }
         });
     </script>
+
     @if(isset($activeSection) && $activeSection)
     <script>
         document.addEventListener("DOMContentLoaded", function () {

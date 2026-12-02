@@ -6,6 +6,7 @@ use App\Events\UserAuthNotification;
 use App\Http\Controllers\Controller;
 use App\Models\Roles;
 use App\Models\User;
+use App\Services\Authentication\HybridAuthenticationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,38 +22,60 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
-    public function login(Request $request): RedirectResponse|JsonResponse
-    {
+    /**
+     * Login pengguna SIGELATIK menggunakan Hybrid Authentication.
+     *
+     * Administrator : username + password lokal.
+     * ASN/PPPK      : NIP + BKD SSO.
+     * Masyarakat    : email + password lokal.
+     *
+     * Pengguna dengan 2FA aktif akan diarahkan ke challenge Fortify.
+     */
+    public function login(
+        Request $request,
+        HybridAuthenticationService $hybridAuthenticationService
+    ): RedirectResponse|JsonResponse {
         $request->validate([
-            'login'    => 'required|string',
-            'password' => 'required|string',
+            'login' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        $loginInput = $request->input('login');
-        $password   = $request->input('password');
-        $fieldType  = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'nip';
+        $loginInput = trim($request->input('login'));
+        $password = $request->input('password');
 
-        $user = User::where($fieldType, $loginInput)->first();
+        $authResult = $hybridAuthenticationService->authenticate(
+            $loginInput,
+            $password
+        );
 
-        // 1. Kondisi Gagal Login (Password atau Akun Salah)
-        if (! $user || ! Hash::check($password, $user->password)) {
-            broadcast(new UserAuthNotification('error', "Percobaan login gagal untuk akun: {$loginInput}"));
+        if (! ($authResult['success'] ?? false)) {
+            broadcast(new UserAuthNotification(
+                'error',
+                "Percobaan login gagal menggunakan identitas: {$loginInput}"
+            ));
 
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'NIP/Email atau kata sandi salah.',
+                    'message' => 'Identitas atau kata sandi tidak valid.',
                 ], 422);
             }
 
-            return back()->withErrors([
-                'login' => 'NIP/Email atau kata sandi salah.',
-            ])->onlyInput('login');
+            return back()
+                ->withErrors([
+                    'login' => 'Identitas atau kata sandi tidak valid.',
+                ])
+                ->onlyInput('login');
         }
 
-        // 2. Kondisi Akun Dinonaktifkan
+        
+        $user = $authResult['user'];
+
         if (! $user->is_active) {
-            broadcast(new UserAuthNotification('error', "Login ditolak: Akun {$user->name} dinonaktifkan."));
+            broadcast(new UserAuthNotification(
+                'error',
+                "Login ditolak: Akun {$user->name} dinonaktifkan."
+            ));
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -66,22 +89,66 @@ class AuthController extends Controller
             ]);
         }
 
-        // 3. Proses Login Berhasil
-        Auth::login($user, $request->boolean('remember'));
+        // 4. Periksa apakah 2FA sudah aktif dan dikonfirmasi.
+        if (
+            filled($user->two_factor_secret) &&
+            filled($user->two_factor_confirmed_at)
+        ) {
+            // Pastikan belum ada sesi autentikasi sebelumnya.
+            Auth::guard('web')->logout();
+
+            // Bersihkan challenge sebelumnya.
+            $request->session()->forget([
+                'login.id',
+                'login.remember',
+            ]);
+
+            // Simpan identitas untuk proses verifikasi Fortify.
+            $request->session()->put([
+                'login.id' => $user->getKey(),
+                'login.remember' => $request->boolean('remember'),
+            ]);
+
+            // Simpan tujuan redirect berdasarkan role lokal.
+            $request->session()->put(
+                'url.intended',
+                $this->getRedirectUrlByRole($user)
+            );
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'two_factor' => true,
+                    'redirect' => route('two-factor.login'),
+                ]);
+            }
+
+            return redirect()->route('two-factor.login');
+        }
+
+        // 5. Login langsung jika 2FA tidak aktif.
+        $request->session()->forget([
+            'login.id',
+            'login.remember',
+        ]);
+
+        Auth::guard('web')->login(
+            $user,
+            $request->boolean('remember')
+        );
+
         $request->session()->regenerate();
-        $user->update(['last_login_at' => now()]);
 
-        // Siarkan ke Reverb (untuk tab monitoring/admin lain)
-        broadcast(new UserAuthNotification('success', "{$user->name} berhasil masuk ke sistem.", $user->name));
+        // 6. Jalankan proses setelah login berhasil.
+        $this->afterSuccessfulLogin($user);
 
-        // Flash message untuk ditampilkan sebagai toast di dashboard pengguna yang bersangkutan
-        session()->flash('welcome', "Selamat datang kembali, {$user->name}!");
-
+        // 7. Redirect berdasarkan role lokal SIGELATIK.
         $redirectUrl = $this->getRedirectUrlByRole($user);
 
         if ($request->expectsJson()) {
             return response()->json([
-                'success'  => true,
+                'success' => true,
+                'two_factor' => false,
                 'redirect' => $redirectUrl,
             ]);
         }
@@ -89,43 +156,69 @@ class AuthController extends Controller
         return redirect()->intended($redirectUrl);
     }
 
+    /**
+     * Aksi setelah autentikasi benar-benar berhasil.
+     */
+    protected function afterSuccessfulLogin(User $user): void
+    {
+        $user->update([
+            'last_login_at' => now(),
+        ]);
+
+        broadcast(new UserAuthNotification(
+            'success',
+            "{$user->name} berhasil masuk ke sistem.",
+            $user->name
+        ));
+
+        session()->flash(
+            'welcome',
+            "Selamat datang kembali, {$user->name}!"
+        );
+    }
+
     public function showRegisterForm(): View
     {
         return view('auth.registrasi');
     }
 
+    /**
+     * Registrasi akun masyarakat.
+     */
     public function register(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'              => 'required|string|max:255',
-            'email'             => 'required|string|email|max:255|unique:users,email',
-            'password'          => 'required|string|min:8|confirmed',
-            'phone'             => 'nullable|string|max:20',
-            'user_type'         => 'nullable|string',
-            'organization_name' => 'nullable|string|max:255',
-            'organization'      => 'nullable|string|max:255',
-            'nip'               => 'nullable|string|unique:users,nip',
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'user_type' => ['nullable', 'string'],
+            'organization_name' => ['nullable', 'string', 'max:255'],
+            'organization' => ['nullable', 'string', 'max:255'],
+            'nip' => ['nullable', 'string', 'unique:users,nip'],
         ], [
-            'email.unique'       => 'Email ini sudah terdaftar.',
+            'email.unique' => 'Email ini sudah terdaftar.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-            'password.min'       => 'Kata sandi minimal harus 8 karakter.',
+            'password.min' => 'Kata sandi minimal harus 8 karakter.',
         ]);
 
-        // Tangkap user baru ke variabel $newUser
         $newUser = DB::transaction(function () use ($validated) {
             $user = User::create([
-                'name'         => $validated['name'],
-                'email'        => $validated['email'],
-                'nip'          => $validated['nip'] ?? null,
-                'password'     => Hash::make($validated['password']),
-                'phone'        => $validated['phone'] ?? null,
-                'user_type'    => $validated['user_type'] ?? 'masyarakat',
-                'organization' => $validated['organization_name'] ?? $validated['organization'] ?? 'Masyarakat Umum',
-                'is_active'    => true,
-                'role'         => 'masyarakat',
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'nip' => $validated['nip'] ?? null,
+                'password' => Hash::make($validated['password']),
+                'phone' => $validated['phone'] ?? null,
+                'user_type' => $validated['user_type'] ?? 'masyarakat',
+                'organization' => $validated['organization_name']
+                    ?? $validated['organization']
+                    ?? 'Masyarakat Umum',
+                'is_active' => true,
+                'role' => 'masyarakat',
             ]);
 
             $pelaporRole = Roles::where('name', 'pelapor')->first();
+
             if ($pelaporRole) {
                 $user->roles()->attach($pelaporRole->id);
             }
@@ -133,37 +226,44 @@ class AuthController extends Controller
             return $user;
         });
 
-        // Siarkan event ke Reverb secara instan bahwa ada pendaftar baru
         broadcast(new UserAuthNotification(
             'success',
             "Pendaftaran Akun Baru: {$newUser->name} ({$newUser->organization})",
             $newUser->name
         ));
 
-        // Kembalikan ke halaman login dengan flash toast
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan masuk dengan akun Anda.');
+        return redirect()
+            ->route('login')
+            ->with('success', 'Registrasi berhasil! Silakan masuk dengan akun Anda.');
     }
 
+    /**
+     * Logout pengguna.
+     */
     public function logout(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return redirect()->route('beranda');
     }
 
+    /**
+     * Menentukan tujuan redirect berdasarkan role lokal SIGELATIK.
+     */
     protected function getRedirectUrlByRole(User $user): string
     {
         $user->loadMissing('roles');
 
         $roleMap = [
-            'super_admin'     => 'superadmin.index',
-            'admin_pemprov'   => 'admin.index',
-            'helpdesk_utama'  => 'dinas.index',
+            'super_admin' => 'superadmin.index',
+            'admin_pemprov' => 'admin.index',
+            'helpdesk_utama' => 'dinas.index',
             'helpdesk_bidang' => 'bidang.index',
-            'teknisi'         => 'teknisi.index',
-            'pelapor'         => 'user.index',
+            'teknisi' => 'teknisi.index',
+            'pelapor' => 'user.index',
         ];
 
         foreach ($roleMap as $role => $routeName) {
@@ -177,6 +277,8 @@ class AuthController extends Controller
 
     protected function redirectBasedOnRole(User $user): RedirectResponse
     {
-        return redirect()->intended($this->getRedirectUrlByRole($user));
+        return redirect()->intended(
+            $this->getRedirectUrlByRole($user)
+        );
     }
 }

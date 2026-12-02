@@ -37,9 +37,10 @@ return [
     
     //isi ini dengan url SSO BKD yang sesuai dengan instansi anda
     'bkd' => [
-        'sso_url'    => env('BKD_SSO_URL', 'https://sso.bkd.kaltimprov.go.id/api/login'),
+        'sso_url' => env('BKD_SSO_URL'),
         'client_key' => env('BKD_CLIENT_KEY'),
-        'timeout'    => env('BKD_SSO_TIMEOUT', 10),
+        'timeout' => env('BKD_SSO_TIMEOUT', 10),
+        'mock_sso' => env('BKD_MOCK_SSO', false),
     ],
 
 ];

@@ -6,7 +6,7 @@
 @section('content')
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<div class="min-h-screen space-y-5 bg-[#f3f6f8] p-4 font-sans sm:p-6">
+<div class="min-h-screen space-y-5 bg-[#f3f6f8] p-4 font-serif sm:p-6">
     <!-- Header -->
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>

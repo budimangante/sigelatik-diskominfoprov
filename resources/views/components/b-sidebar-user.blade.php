@@ -61,7 +61,7 @@
                 localStorage.setItem('sidebar_scroll_user', String(sidebarScroll.scrollTop));
             }, { passive: true });
         } catch (error) {
-            // Sidebar tetap dapat digunakan meskipun penyimpanan browser tidak tersedia.
+            console.error('Error accessing localStorage:', error);
         }
     });
 </script>

@@ -17,6 +17,11 @@ class Services extends Model
 {
     protected $table = 'services';
     protected $guarded = [];
+    // protected $guarded = [];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
 
     /**
      * Model Event Hook: Otomatis mengisi foreign key bidang_id sebelum record dibuat

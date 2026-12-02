@@ -2,20 +2,44 @@
 
 namespace App\Http\Responses;
 
-use App\Http\Responses\Concerns\RedirectsToCurrentTeam;
+use App\Events\UserAuthNotification;
 use Illuminate\Http\JsonResponse;
 use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
-use Laravel\Fortify\Fortify;
 use Symfony\Component\HttpFoundation\Response;
 
 class TwoFactorLoginResponse implements TwoFactorLoginResponseContract
 {
-    use RedirectsToCurrentTeam;
-
     public function toResponse($request): Response
     {
-        return $request->wantsJson()
-            ? new JsonResponse(['two_factor' => false], 200)
-            : redirect()->intended($this->redirectPathForCurrentTeam($request, Fortify::redirects('login')));
+        $user = $request->user();
+
+        if ($user) {
+            $user->update([
+                'last_login_at' => now(),
+            ]);
+
+            broadcast(new UserAuthNotification(
+                'success',
+                "{$user->name} berhasil masuk ke sistem.",
+                $user->name
+            ));
+
+            session()->flash(
+                'welcome',
+                "Selamat datang kembali, {$user->name}!"
+            );
+        }
+
+        $redirectUrl = redirect()->intended(route('beranda'))->getTargetUrl();
+
+        if ($request->wantsJson()) {
+            return new JsonResponse([
+                'success' => true,
+                'two_factor' => false,
+                'redirect' => $redirectUrl,
+            ]);
+        }
+
+        return redirect()->to($redirectUrl);
     }
 }

@@ -62,7 +62,10 @@ Route::get('/dashboard', function () {
 // Tamu (Belum Login)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
+
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:5,1')
+        ->name('login.store');
 
     Route::get('/registrasi', [AuthController::class, 'showRegisterForm'])->name('registrasi');
     Route::post('/registrasi', [AuthController::class, 'register'])->name('registrasi.post');
@@ -146,8 +149,15 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/kategori', [BidangController::class, 'storeCategory'])->name('kategori.store');
         Route::post('/layanan', [BidangController::class, 'storeService'])->name('service.store');
         Route::patch('/layanan/{service}/sla', [BidangController::class, 'updateSla'])->name('service.updateSla');
-        Route::delete('/kategori/{id}', [BidangController::class, 'destroyCategory'])->name('kategori.destroy');
-        Route::delete('/layanan/{id}', [BidangController::class, 'destroyService'])->name('service.destroy');
+        Route::post('/kategori/{id}/toggle-status', [BidangController::class, 'toggleCategoryStatus'])
+            ->name('kategori.toggleStatus');
+        Route::post('/layanan/{id}/toggle-status', [BidangController::class, 'toggleServiceStatus'])
+            ->name('service.toggleStatus');
+        Route::delete('/kategori/{id}', [BidangController::class, 'destroyCategory'])
+            ->name('kategori.destroy');
+
+        Route::delete('/layanan/{id}', [BidangController::class, 'destroyService'])
+            ->name('service.destroy');
         
         Route::get('/forward', [ForwardController::class, 'index'])->name('forward');
         Route::post('/forward', [ForwardController::class, 'store'])->name('forward.store');

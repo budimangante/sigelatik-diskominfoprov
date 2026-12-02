@@ -9,10 +9,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use App\Models\Employments;
 use App\Models\PerangkatDaerah;
 use App\Models\Roles;
 use App\Models\User;
+
 use App\Models\Bidang;
 class PenggunaController extends Controller
 {
@@ -103,52 +106,109 @@ class PenggunaController extends Controller
     /**
      * Daftarkan Pegawai & Tetapkan Role via Eloquent
      */
+
+/**
+ * Daftarkan Pegawai ASN dan tetapkan role SIGELATIK.
+ */
     public function storePengguna(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nip'                 => 'required|string|max:30',
-            'name'                => 'required|string|max:255',
-            'email'               => 'required|string|email|max:255|unique:users,email',
-            'role_id'             => 'required|exists:roles,id',
+            'nip' => [
+                'required',
+                'string',
+                'digits:18',
+                'unique:users,nip',
+            ],
+            'name' => 'required|string|max:255',
+            'email' => 'required|string|email|max:255|unique:users,email',
+            'role_id' => 'required|exists:roles,id',
             'perangkat_daerah_id' => 'nullable|integer|exists:perangkat_daerah,id',
         ], [
-            'nip.required'     => 'NIP pegawai wajib diisi.',
-            'name.required'    => 'Nama ASN terverifikasi tidak boleh kosong.',
-            'email.required'   => 'Email dinas tidak boleh kosong.',
-            'email.unique'     => 'Email atau NIP ini sudah memiliki akun aktif.',
-            'role_id.required' => 'Pilih peran/role untuk pegawai ini.',
+            'nip.required' => 'NIP pegawai wajib diisi.',
+            'nip.digits' => 'NIP harus terdiri dari 18 digit.',
+            'nip.unique' => 'NIP sudah terdaftar pada akun SIGELATIK.',
+            'name.required' => 'Nama pegawai wajib diisi.',
+            'email.required' => 'Email dinas wajib diisi.',
+            'email.unique' => 'Email sudah digunakan pengguna lain.',
+            'role_id.required' => 'Pilih role untuk pegawai ini.',
         ]);
 
-        // 1. Simpan Akun User
-        $user = User::create([
-            'name'     => $validated['name'],
-            'email'    => $validated['email'],
-            'password' => Hash::make(Str::random(32)),
-        ]);
+        $user = DB::transaction(function () use ($validated) {
 
-        // 2. Pasang Relasi BelongsToMany Role
-        $user->roles()->sync([$validated['role_id']]);
+            // Pastikan NIP belum terhubung ke akun pengguna lain.
+            $employment = Employments::where('nip', $validated['nip'])
+                ->lockForUpdate()
+                ->first();
 
-        // 3. Cari OPD & Bidang Terkait secara Eloquent
-        $opdId = $validated['perangkat_daerah_id'] ?? PerangkatDaerah::first()?->id ?? 1;
-        $bidang = Bidang::where('perangkat_daerah_id', $opdId)->first() ?? Bidang::first();
+            if ($employment && $employment->user_id !== null) {
+                throw ValidationException::withMessages([
+                    'nip' => 'NIP sudah terhubung dengan akun pengguna lain.',
+                ]);
+            }
 
-        // 4. Simpan Data Kepegawaian
-        Employments::updateOrCreate(
-            ['nip' => $validated['nip']],
-            [
-                'user_id'             => $user->id,
-                'perangkat_daerah_id' => $opdId,
-                'bidang_id'           => $bidang?->id ?? 1,
-                'name'                => $validated['name'],
-                'position_title'      => 'Staf ASN',
-                'started_at'          => now()->toDateString(),
-                'source'              => 'internal',
-                'current_flag'        => 1,
-            ]
-        );
+            // Tentukan OPD.
+            $opd = isset($validated['perangkat_daerah_id'])
+                ? PerangkatDaerah::find($validated['perangkat_daerah_id'])
+                : ($employment?->perangkatDaerah ?? PerangkatDaerah::first());
 
-        return redirect()->route('pengguna')->with('success', "Akun pegawai NIP {$validated['nip']} berhasil didaftarkan.");
+            if (!$opd) {
+                throw ValidationException::withMessages([
+                    'perangkat_daerah_id' => 'Data Perangkat Daerah belum tersedia.',
+                ]);
+            }
+
+            // Pertahankan bidang lama jika tersedia.
+            $bidang = $employment?->bidang
+                ?? Bidang::where('perangkat_daerah_id', $opd->id)->first();
+
+            if (!$bidang) {
+                throw ValidationException::withMessages([
+                    'perangkat_daerah_id' => 'Belum ada data bidang untuk OPD tersebut.',
+                ]);
+            }
+
+            // Buat akun ASN khusus autentikasi SSO.
+            $user = User::create([
+                'name' => $validated['name'],
+                'username' => null,
+                'email' => $validated['email'],
+                'nip' => $validated['nip'],
+                'user_type' => 'asn',
+                'organization' => $opd->name,
+                'password' => null,
+                'is_active' => true,
+                'created_by' => auth()->id(),
+            ]);
+
+            // Tetapkan hak akses SIGELATIK melalui tabel pivot.
+            $user->roles()->sync([$validated['role_id']]);
+
+            // Hubungkan atau buat data kepegawaian.
+            if (!$employment) {
+                $employment = new Employments();
+                $employment->nip = $validated['nip'];
+            }
+
+            $employment->user_id = $user->id;
+            $employment->perangkat_daerah_id = $opd->id;
+            $employment->bidang_id = $bidang->id;
+            $employment->name = $validated['name'];
+            $employment->position_title = 'Staf ASN';
+            $employment->started_at = $employment->started_at
+                ?? now()->toDateString();
+            $employment->source = 'internal';
+            $employment->current_flag = 1;
+            $employment->save();
+
+            return $user;
+        });
+
+        return redirect()
+            ->route('pengguna')
+            ->with(
+                'success',
+                "Akun ASN dengan NIP {$validated['nip']} berhasil didaftarkan."
+            );
     }
 
     /**
