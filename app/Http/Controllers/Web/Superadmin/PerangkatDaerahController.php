@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\Superadmin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -23,7 +23,7 @@ class PerangkatDaerahController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        return view('superadmin.perangkat', compact('perangkatList', 'search'));
+      return view('superadmin.perangkat', compact('perangkatList', 'search'));
     }
 
     /**

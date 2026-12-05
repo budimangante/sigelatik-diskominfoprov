@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\Superadmin;
 
 use App\Charts\KategoriTicketChart;
 use App\Charts\TicketCategoryChart;

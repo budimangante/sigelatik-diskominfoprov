@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\Adminpemprov;
 
 use App\Charts\PemprovSlaChart;
 use App\Http\Controllers\Controller;

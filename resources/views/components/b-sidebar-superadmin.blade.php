@@ -23,7 +23,7 @@
             </a>
 
             <!-- MANAGEMENT INSIDEN -->
-            <p class="px-3 pb-2 pt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#91b4ca]">Management Insiden</p>
+            {{-- <p class="px-3 pb-2 pt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#91b4ca]">Management Insiden</p>
             <a href="{{ route('serangan') }}" class="group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition duration-200 {{ request()->routeIs('serangan') ? 'bg-[#3286b077] text-white shadow-[0_5px_14px_rgba(5,25,40,0.16)]' : 'text-blue-50/85 hover:bg-white/10 hover:text-white' }}">
                 <span class="flex min-w-0 items-center gap-3">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ request()->routeIs('serangan') ? 'bg-white/15 text-white' : 'bg-white/10 text-blue-100 group-hover:bg-white/15' }}"><i class="far fa-eye text-sm"></i></span>
@@ -37,7 +37,7 @@
                     <span>Gangguan Layanan</span>
                 </span>
                 @if(request()->routeIs('gangguan'))<i class="fas fa-circle text-[6px] text-white"></i>@endif
-            </a>
+            </a> --}}
 
             <!-- MANAGEMENT TICKETING -->
             <p class="px-3 pb-2 pt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#91b4ca]">Management Ticketing</p>
@@ -62,7 +62,34 @@
                 </span>
                 @if(request()->routeIs('daftar.ticket'))<i class="fas fa-circle text-[6px] text-white"></i>@endif
             </a>
+            <a href="{{ route('superadmin.forward') }}" class="group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition duration-200 {{ request()->routeIs('superadmin.forward') ? 'bg-[#3286b077] text-white shadow-[0_5px_14px_rgba(5,25,40,0.16)]' : 'text-blue-50/85 hover:bg-white/10 hover:text-white' }}">
+                <span class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ request()->routeIs('superadmin.forward') ? 'bg-white/15 text-white' : 'bg-white/10 text-blue-100 group-hover:bg-white/15' }}"><i class="fas fa-share text-sm"></i></span>
+                    <span>Forward Tiket</span>
+                </span>
+                @if(request()->routeIs('superadmin.forward'))<i class="fas fa-share text-[6px] text-white"></i>@endif
+            </a>
 
+            <!-- Montoring SLA & Laporan -->
+            <p class="px-3 pb-2 pt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#91b4ca]">Monitoring SLA & Laporan</p>
+            <a href="{{ route('sla.monitoring', ['type' => 'respons', 'level' => 'dinas']) }}"
+            class="group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition duration-200
+            {{ request()->routeIs('sla.monitoring') ? 'bg-[#3286b077] text-white shadow-[0_5px_14px_rgba(5,25,40,0.16)]' : 'text-blue-50/85 hover:bg-white/10 hover:text-white' }}">
+
+                <span class="flex min-w-0 items-center gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl
+                    {{ request()->routeIs('sla.monitoring') ? 'bg-white/15 text-white' : 'bg-white/10 text-blue-100 group-hover:bg-white/15' }}">
+                        <i class="far fa-building text-sm"></i>
+                    </span>
+
+                    <span>Service Level Agreement</span>
+                </span>
+
+                @if(request()->routeIs('sla.monitoring'))
+                    <i class="fas fa-circle text-[6px] text-white"></i>
+                @endif
+            </a>
+            
             <!-- MANAGEMENT PENGGUNA -->
             <p class="px-3 pb-2 pt-6 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#91b4ca]">Management Pengguna</p>
             <a href="{{ route('perangkat') }}" class="group flex items-center justify-between rounded-xl px-3 py-2.5 text-xs font-semibold transition duration-200 {{ request()->routeIs('perangkat') ? 'bg-[#3286b077] text-white shadow-[0_5px_14px_rgba(5,25,40,0.16)]' : 'text-blue-50/85 hover:bg-white/10 hover:text-white' }}">

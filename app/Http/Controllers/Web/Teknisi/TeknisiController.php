@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\Teknisi;
 
 use App\Http\Controllers\Controller;
 use App\Models\Files;
@@ -166,7 +166,6 @@ class TeknisiController extends Controller
                 return $ticket;
             });
 
-        // Ambil status aktif secara dinamis untuk filter view
         $statuses = TicketStatuses::whereNotIn('id', $closedStatusIds)
             ->orderBy('sort_order', 'asc')
             ->get();
@@ -174,9 +173,6 @@ class TeknisiController extends Controller
         return view('teknisi.index', compact('tickets', 'statuses'));
     }
 
-    /**
-     * Halaman Workspace Detail Pengerjaan Tiket & Form Penanganan
-     */
     public function show(Tickets $ticket): View
     {
         $ticket->loadMissing([
@@ -249,9 +245,7 @@ class TeknisiController extends Controller
         ));
     }
 
-    /**
-     * Aksi Tombol: Mulai Kerjakan Tiket
-     */
+
     public function startWork(Tickets $ticket): RedirectResponse
     {
         $statusProsesId = $this->getStatusId('diproses');
@@ -284,9 +278,6 @@ class TeknisiController extends Controller
         return back()->with('success', 'Penanganan tiket dimulai. Timer SLA penanganan sedang berjalan.');
     }
 
-    /**
-     * Simpan Laporan & Update Status Tiket
-     */
     public function updateProgress(Request $request, Tickets $ticket): JsonResponse
     {
         $request->validate([
@@ -324,7 +315,6 @@ class TeknisiController extends Controller
             $ticket->ticketFiles()->attach($fileRecord->id);
         }
 
-        // 2. Timestamp Tiket
         if ($isFinal) {
             $ticket->solved_at = now();
             $ticket->cancelled_at = null;
@@ -336,7 +326,6 @@ class TeknisiController extends Controller
         $ticket->ticket_status_id = $statusId;
         $ticket->save();
 
-        // 3. Update Status Task
         if (Schema::hasTable('tickets_task')) {
             $task = DB::table('tickets_task')->where('ticket_id', $ticket->id)->first();
             if ($task) {

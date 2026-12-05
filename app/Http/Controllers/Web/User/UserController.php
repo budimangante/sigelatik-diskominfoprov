@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bidang;
@@ -62,7 +62,6 @@ class UserController extends Controller
 
         $userId = Auth::id();
 
-        // Pastikan sub-layanan memang milik kategori yang dipilih.
         $category = ServiceCategory::where('id', $validated['category_id'])
             ->first();
 

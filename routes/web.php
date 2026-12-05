@@ -2,27 +2,29 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Web\AuthController;
-use App\Http\Controllers\LacakTicketController;
-use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Middleware\EnsureTeamMembership;
-use App\Http\Controllers\Web\UserController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Teams\TeamInvitationController;
+use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\LacakTicketController;
+use App\Http\Controllers\Web\User\UserController;
 use App\Http\Controllers\Web\TicketMessageController;
-use App\Http\Controllers\Web\PrioritasTiketController;
-use App\Http\Controllers\Web\TeknisiController;
-use App\Http\Controllers\Web\ForwardController;
-use App\Http\Controllers\Web\BidangController;
-use App\Http\Controllers\Web\DaftarTiketController;
-use App\Http\Controllers\Web\DinasOverviewController;
-use App\Http\Controllers\Web\NotifikasiController;
+use App\Http\Controllers\Web\Superadmin\PrioritasTiketController;
+use App\Http\Controllers\Web\Teknisi\TeknisiController;
+use App\Http\Controllers\Web\Bidang\ForwardController;
+use App\Http\Controllers\Web\Bidang\BidangController;
+use App\Http\Controllers\Web\Superadmin\DaftarTiketController;
+use App\Http\Controllers\Web\Dinas\DinasOverviewController;
+use App\Http\Controllers\Web\Superadmin\NotifikasiController;
 use App\Http\Controllers\Web\PenggunaController;
-use App\Http\Controllers\Web\PerangkatDaerahController;
-use App\Http\Controllers\Web\KategoriTiketController;
-use App\Http\Controllers\Web\SeranganKeamananController;
-use App\Http\Controllers\Web\PemprovSlaController;
-use App\Http\Controllers\Web\SuperAdminController;
-use App\Http\Controllers\Web\MonitoringTiketControllerPemprov;
+use App\Http\Controllers\Web\Superadmin\PerangkatDaerahController;
+use App\Http\Controllers\Web\Superadmin\KategoriTiketController;
+// use App\Http\Controllers\Web\Superadmin\SeranganKeamananController;
+use App\Http\Controllers\Web\Adminpemprov\PemprovSlaController;
+use App\Http\Controllers\Web\Superadmin\SuperAdminController;
+use App\Http\Controllers\Web\Superadmin\SuperadminForwardController;
+use App\Http\Controllers\Web\Adminpemprov\MonitoringTiketControllerPemprov;
+use App\Http\Controllers\Web\Superadmin\SlaMonitoringController;
 use App\Models\PerangkatDaerah;
 
 Route::get('/{section?}', function ($section = null) {
@@ -79,8 +81,8 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware('role:super_admin')->prefix('superadmin')->group(function () {
         Route::get('/', [SuperAdminController::class, 'index'])->name('superadmin.index');
 
-        Route::get('/serangan', [SeranganKeamananController::class, 'index'])->name('serangan');
-        Route::get('/gangguan', [SuperAdminController::class, 'gangguanIndex'])->name('gangguan');
+        // Route::get('/serangan', [SeranganKeamananController::class, 'index'])->name('serangan');
+        // Route::get('/gangguan', [SuperAdminController::class, 'gangguanIndex'])->name('gangguan');
         
         Route::get('/kategori-ticket', [KategoriTiketController::class, 'index'])->name('kategori.ticket');
 
@@ -91,6 +93,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/daftar-ticket', [DaftarTiketController::class, 'store'])->name('daftar.ticket.store');
         Route::put('/daftar-ticket/{ticket}', [DaftarTiketController::class, 'update'])->name('daftar.ticket.update');
         Route::delete('/daftar-ticket/{ticket}', [DaftarTiketController::class, 'destroy'])->name('daftar.ticket.destroy'); 
+
+        Route::get('/forward-ticket', [SuperadminForwardController::class, 'index'])->name('superadmin.forward');
+        Route::post('/forward-ticket', [SuperadminForwardController::class, 'store'])->name('superadmin.forward.store');
+
+        Route::get('/sla/{type}/{level}', [SlaMonitoringController::class, 'index'])->name('sla.monitoring');
 
         
         // Manajemen Notifikasi

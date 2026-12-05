@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\Dinas;
 
 use App\Charts\DinasOverviewService;
 use App\Charts\LaporanDinasService;

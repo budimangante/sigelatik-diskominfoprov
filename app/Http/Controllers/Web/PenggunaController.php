@@ -19,14 +19,13 @@ use App\Models\User;
 use App\Models\Bidang;
 class PenggunaController extends Controller
 {
-        public function penggunaIndex(Request $request): View
+    public function penggunaIndex(Request $request): View
     {
         $search = $request->query('search');
         $roleFilter = $request->query('role');
 
         $roles = Roles::orderBy('name', 'asc')->get();
 
-        // 100% Eloquent Eager Loading relasi bertingkat (Nested Eager Loading)
         $users = User::with([
                 'roles',
                 'employments.perangkatDaerah',
@@ -50,7 +49,6 @@ class PenggunaController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-        // Transformasi nilai untuk kemudahan render di Blade
         foreach ($users as $u) {
             $currentEmp = $u->employments->first();
             $u->nip = $currentEmp?->nip ?? '-';
@@ -60,9 +58,6 @@ class PenggunaController extends Controller
         return view('superadmin.pengguna', compact('users', 'roles', 'search', 'roleFilter'));
     }
 
-    /**
-     * AJAX: Verifikasi NIP Pegawai via Eloquent Model
-     */
     public function cekNipBkd(Request $request): JsonResponse
     {
         $nip = trim($request->query('nip', ''));
@@ -74,7 +69,6 @@ class PenggunaController extends Controller
             ], 422);
         }
 
-        // Cek akun aktif via Eloquent
         $existingUser = Employments::where('nip', $nip)
             ->whereNotNull('user_id')
             ->first();
@@ -86,7 +80,6 @@ class PenggunaController extends Controller
             ], 409);
         }
 
-        // Cari data profil kepegawaian dengan Eager Loading Perangkat Daerah
         $pegawaiBkd = Employments::with('perangkatDaerah')->where('nip', $nip)->first();
         $defaultOpd = PerangkatDaerah::first();
 
@@ -102,14 +95,6 @@ class PenggunaController extends Controller
             ]
         ]);
     }
-
-    /**
-     * Daftarkan Pegawai & Tetapkan Role via Eloquent
-     */
-
-/**
- * Daftarkan Pegawai ASN dan tetapkan role SIGELATIK.
- */
     public function storePengguna(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -135,7 +120,6 @@ class PenggunaController extends Controller
 
         $user = DB::transaction(function () use ($validated) {
 
-            // Pastikan NIP belum terhubung ke akun pengguna lain.
             $employment = Employments::where('nip', $validated['nip'])
                 ->lockForUpdate()
                 ->first();
@@ -146,7 +130,6 @@ class PenggunaController extends Controller
                 ]);
             }
 
-            // Tentukan OPD.
             $opd = isset($validated['perangkat_daerah_id'])
                 ? PerangkatDaerah::find($validated['perangkat_daerah_id'])
                 : ($employment?->perangkatDaerah ?? PerangkatDaerah::first());
@@ -157,7 +140,6 @@ class PenggunaController extends Controller
                 ]);
             }
 
-            // Pertahankan bidang lama jika tersedia.
             $bidang = $employment?->bidang
                 ?? Bidang::where('perangkat_daerah_id', $opd->id)->first();
 
@@ -166,8 +148,6 @@ class PenggunaController extends Controller
                     'perangkat_daerah_id' => 'Belum ada data bidang untuk OPD tersebut.',
                 ]);
             }
-
-            // Buat akun ASN khusus autentikasi SSO.
             $user = User::create([
                 'name' => $validated['name'],
                 'username' => null,
@@ -180,10 +160,8 @@ class PenggunaController extends Controller
                 'created_by' => auth()->id(),
             ]);
 
-            // Tetapkan hak akses SIGELATIK melalui tabel pivot.
             $user->roles()->sync([$validated['role_id']]);
 
-            // Hubungkan atau buat data kepegawaian.
             if (!$employment) {
                 $employment = new Employments();
                 $employment->nip = $validated['nip'];
@@ -194,8 +172,7 @@ class PenggunaController extends Controller
             $employment->bidang_id = $bidang->id;
             $employment->name = $validated['name'];
             $employment->position_title = 'Staf ASN';
-            $employment->started_at = $employment->started_at
-                ?? now()->toDateString();
+            $employment->started_at = $employment->started_at ?? now()->toDateString();
             $employment->source = 'internal';
             $employment->current_flag = 1;
             $employment->save();
@@ -211,9 +188,6 @@ class PenggunaController extends Controller
             );
     }
 
-    /**
-     * Ubah Role Pengguna via Eloquent
-     */
     public function updatePengguna(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
@@ -227,9 +201,6 @@ class PenggunaController extends Controller
         return redirect()->route('pengguna')->with('success', "Role untuk {$user->name} berhasil diperbarui.");
     }
 
-    /**
-     * Hapus Pengguna via Eloquent
-     */
     public function destroyPengguna(User $user): RedirectResponse
     {
         if ($user->id === auth()->id()) {

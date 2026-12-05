@@ -1,3 +1,4 @@
+
 import { createInertiaApp } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -7,35 +8,31 @@ import { initializeFlashToast } from '@/lib/flashToast';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 
-// Deklarasi global Window agar TypeScript tidak komplain
+// Deklarasi global Window
 declare global {
     interface Window {
         Pusher: any;
         Echo: any;
-        showModernToast: (message: string, status?: 'success' | 'error' | 'info') => void;
+        showModernToast: (
+            message: string,
+            status?: 'success' | 'error' | 'info'
+        ) => void;
     }
 }
 
-// 1. Inisialisasi Pusher & Reverb ke Global Window
-window.Pusher = Pusher;
-
-window.Echo = new Echo({
-    broadcaster: 'reverb',
-    key: import.meta.env.VITE_REVERB_APP_KEY,
-    wsHost: import.meta.env.VITE_REVERB_HOST,
-    wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
-    wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
-    forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
-    enabledTransports: ['ws', 'wss'],
-});
-
-// 2. Fungsi Toast Melayang Modern (Mendukung 'success' | 'error' | 'info')
-function showModernToast(message: string, status: 'success' | 'error' | 'info' = 'success') {
+// Fungsi Toast Melayang Modern
+function showModernToast(
+    message: string,
+    status: 'success' | 'error' | 'info' = 'success'
+) {
     let container = document.getElementById('sigelatik-toast-container');
+
     if (!container) {
         container = document.createElement('div');
         container.id = 'sigelatik-toast-container';
-        container.className = 'fixed top-5 right-5 z-[99999] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4';
+        container.className =
+            'fixed top-5 right-5 z-[99999] flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4';
+
         document.body.appendChild(container);
     }
 
@@ -98,50 +95,84 @@ function showModernToast(message: string, status: 'success' | 'error' | 'info' =
     }, 4500);
 }
 
-// Ekspos fungsi ke global window
-window.showModernToast = showModernToast;
+// Semua inisialisasi yang membutuhkan browser hanya berjalan di client.
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
-// 3. Listener Channel Private Auth Tracker
-window.Echo.private('auth-tracker')
-    .listen('.auth.status', (event: { status: string; message: string; userName: string }) => {
-        console.log('Aktivitas Login Terdeteksi:', event);
-        window.showModernToast(`${event.userName}: ${event.message}`, 'info');
+    // 1. Inisialisasi Pusher & Reverb
+    window.Pusher = Pusher;
+
+    window.Echo = new Echo({
+        broadcaster: 'reverb',
+        key: import.meta.env.VITE_REVERB_APP_KEY,
+        wsHost: import.meta.env.VITE_REVERB_HOST,
+        wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
+        wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
+        forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+        enabledTransports: ['ws', 'wss'],
     });
 
-// 4. Inisialisasi Inertia (Hanya aktif jika ada elemen #app)
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
-const appElement = document.getElementById('app');
+    // 2. Ekspos fungsi Toast ke global window
+    window.showModernToast = showModernToast;
 
-if (appElement) {
-    void createInertiaApp({
-        title: (title) => (title ? `${title} - ${appName}` : appName),
-        layout: (name) => {
-            switch (true) {
-                case name === 'Welcome':
-                    return null;
-                case name.startsWith('auth/'):
-                    return AuthLayout;
-                case name.startsWith('settings/'):
-                case name.startsWith('teams/'):
-                    return [AppLayout, SettingsLayout];
-                default:
-                    return AppLayout;
+    // 3. Listener Channel Private Auth Tracker
+    window.Echo.private('auth-tracker')
+        .listen(
+            '.auth.status',
+            (event: {
+                status: string;
+                message: string;
+                userName: string;
+            }) => {
+                console.log('Aktivitas Login Terdeteksi:', event);
+
+                window.showModernToast(
+                    `${event.userName}: ${event.message}`,
+                    'info'
+                );
             }
-        },
-        withApp: (app) => {
-            app.directive('focus', {
-                mounted: (el: HTMLElement, shouldFocus: any) => {
-                    if (shouldFocus.value !== false) {
-                        el.focus();
-                    }
-                },
-            });
-        },
-        progress: {
-            color: '#4B5563',
-        },
-    });
+        );
 
-    initializeTheme();
-    initializeFlashToast();
+    // 4. Inisialisasi Inertia
+    const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+    const appElement = document.getElementById('app');
+
+    if (appElement) {
+        void createInertiaApp({
+            title: (title) => title ? `${title} - ${appName}` : appName,
+
+            layout: (name) => {
+                switch (true) {
+                    case name === 'Welcome':
+                        return null;
+
+                    case name.startsWith('auth/'):
+                        return AuthLayout;
+
+                    case name.startsWith('settings/'):
+                    case name.startsWith('teams/'):
+                        return [AppLayout, SettingsLayout];
+
+                    default:
+                        return AppLayout;
+                }
+            },
+
+            withApp: (app) => {
+                app.directive('focus', {
+                    mounted: (el: HTMLElement, shouldFocus: any) => {
+                        if (shouldFocus.value !== false) {
+                            el.focus();
+                        }
+                    },
+                });
+            },
+
+            progress: {
+                color: '#4B5563',
+            },
+        });
+
+        initializeTheme();
+        initializeFlashToast();
+    }
 }

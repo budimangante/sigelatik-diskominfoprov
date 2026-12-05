@@ -18,4 +18,9 @@ class TicketTaskAssignees extends Model
     {
         return $this->belongsTo(TicketTask::class, 'ticket_task_id');
     }
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
 }

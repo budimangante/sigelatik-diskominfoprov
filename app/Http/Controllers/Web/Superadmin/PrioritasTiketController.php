@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace App\Http\Controllers\Web\Superadmin;
 
 use App\Charts\PrioritasTicketChart;
 use App\Http\Controllers\Controller;
