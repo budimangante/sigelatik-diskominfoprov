@@ -47,6 +47,7 @@ FROM php-base AS runtime
 WORKDIR /app
 ENV APP_ENV=production \
     APP_DEBUG=false \
+    INERTIA_SSR_ENABLED=false \
     LOG_CHANNEL=stderr \
     SERVER_NAME=:80
 
