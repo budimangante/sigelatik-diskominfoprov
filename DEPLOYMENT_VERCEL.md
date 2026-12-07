@@ -18,24 +18,20 @@ serving Laravel's `public/index.php`.
 Set these in Vercel Project Settings → Environment Variables (Production and
 Preview as appropriate):
 
-| Variable | Production value |
-| --- | --- |
-| `APP_NAME` | `SIGELATIK` |
-| `APP_ENV` | `production` |
-| `APP_DEBUG` | `false` |
-| `APP_KEY` | A new key generated for this production environment |
-| `APP_URL` | The deployed HTTPS URL |
-| `DB_CONNECTION` | `mysql` |
-| `DB_HOST` | Hostname of a remotely reachable production MySQL server |
-| `DB_PORT` | Production MySQL port |
-| `DB_DATABASE` | Production database name |
-| `DB_USERNAME` | Least-privilege production database user |
-| `DB_PASSWORD` | Production database password |
-| `SESSION_DRIVER` | `database` |
-| `CACHE_STORE` | `database` |
-| `QUEUE_CONNECTION` | `sync` unless a separate queue worker is operated |
-| `BROADCAST_CONNECTION` | `log` until an external Reverb/Pusher-compatible broadcaster is configured |
-| `FILESYSTEM_DISK` | `public` only for temporary testing; configure object storage before production file uploads |
+- `APP_NAME`: `SIGELATIK`
+- `APP_ENV`: `production`
+- `APP_DEBUG`: `false`
+- `APP_KEY`: Generate a new key for this production environment
+- `APP_URL`: The deployed HTTPS URL
+- `DB_CONNECTION`: `mysql`
+- `DB_HOST`, `DB_PORT`, `DB_DATABASE`: Production MySQL connection details
+- `DB_USERNAME`, `DB_PASSWORD`: Least-privilege production credentials
+- `SESSION_DRIVER`: `database`
+- `CACHE_STORE`: `database`
+- `QUEUE_CONNECTION`: `sync` until a separate queue worker is operated
+- `BROADCAST_CONNECTION`: `log` until external broadcasting is configured
+- `FILESYSTEM_DISK`: `public` for temporary testing only; configure object
+  storage before enabling production file uploads
 
 Never copy the development `APP_KEY` or credentials from `.env.example`
 into Vercel. Generate a unique production key and keep it secret.
