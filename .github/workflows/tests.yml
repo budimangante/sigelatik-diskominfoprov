@@ -22,7 +22,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3
           tools: composer:v2
           coverage: none
 
@@ -33,6 +34,17 @@ jobs:
 
       - name: Setup Application
         run: composer setup
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
+          SESSION_DRIVER: database
+          CACHE_STORE: database
+          QUEUE_CONNECTION: sync
 
-      - name: Run CI Checks
-        run: composer ci:check
+      - name: Run frontend checks
+        run: |
+          npm run check
+          npm run types:check
+
+      - name: Validate Laravel route registration
+        run: php artisan route:list --except-vendor

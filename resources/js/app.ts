@@ -1,4 +1,3 @@
-
 import { createInertiaApp } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -15,7 +14,7 @@ declare global {
         Echo: any;
         showModernToast: (
             message: string,
-            status?: 'success' | 'error' | 'info'
+            status?: 'success' | 'error' | 'info',
         ) => void;
     }
 }
@@ -23,7 +22,7 @@ declare global {
 // Fungsi Toast Melayang Modern
 function showModernToast(
     message: string,
-    status: 'success' | 'error' | 'info' = 'success'
+    status: 'success' | 'error' | 'info' = 'success',
 ) {
     let container = document.getElementById('sigelatik-toast-container');
 
@@ -97,40 +96,37 @@ function showModernToast(
 
 // Semua inisialisasi yang membutuhkan browser hanya berjalan di client.
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-
-    // 1. Inisialisasi Pusher & Reverb
-    window.Pusher = Pusher;
-
-    window.Echo = new Echo({
-        broadcaster: 'reverb',
-        key: import.meta.env.VITE_REVERB_APP_KEY,
-        wsHost: import.meta.env.VITE_REVERB_HOST,
-        wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
-        wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
-        forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
-        enabledTransports: ['ws', 'wss'],
-    });
-
-    // 2. Ekspos fungsi Toast ke global window
+    // 1. Ekspos fungsi Toast ke global window
     window.showModernToast = showModernToast;
 
-    // 3. Listener Channel Private Auth Tracker
-    window.Echo.private('auth-tracker')
-        .listen(
+    // 2. Inisialisasi Reverb hanya bila kredensial client tersedia
+    if (import.meta.env.VITE_REVERB_APP_KEY) {
+        window.Pusher = Pusher;
+
+        window.Echo = new Echo({
+            broadcaster: 'reverb',
+            key: import.meta.env.VITE_REVERB_APP_KEY,
+            wsHost: import.meta.env.VITE_REVERB_HOST,
+            wsPort: import.meta.env.VITE_REVERB_PORT ?? 80,
+            wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
+            forceTLS:
+                (import.meta.env.VITE_REVERB_SCHEME ?? 'https') === 'https',
+            enabledTransports: ['ws', 'wss'],
+        });
+
+        // 3. Listener Channel Private Auth Tracker
+        window.Echo.private('auth-tracker').listen(
             '.auth.status',
-            (event: {
-                status: string;
-                message: string;
-                userName: string;
-            }) => {
+            (event: { status: string; message: string; userName: string }) => {
                 console.log('Aktivitas Login Terdeteksi:', event);
 
                 window.showModernToast(
                     `${event.userName}: ${event.message}`,
-                    'info'
+                    'info',
                 );
-            }
+            },
         );
+    }
 
     // 4. Inisialisasi Inertia
     const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -138,7 +134,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
     if (appElement) {
         void createInertiaApp({
-            title: (title) => title ? `${title} - ${appName}` : appName,
+            title: (title) => (title ? `${title} - ${appName}` : appName),
 
             layout: (name) => {
                 switch (true) {

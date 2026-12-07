@@ -1,0 +1,60 @@
+name: Vercel container build
+
+on:
+  push:
+    branches:
+      - deploy/vercel-container
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Vercel container image
+        run: docker build --pull --file Dockerfile.vercel --tag sigelatik-vercel:${{ github.sha }} .
+
+      - name: Smoke test Laravel HTTP runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name sigelatik-smoke \
+            --publish 127.0.0.1:8080:80 \
+            --env APP_KEY='base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' \
+            --env APP_URL='http://127.0.0.1:8080' \
+            --env SESSION_DRIVER=file \
+            --env CACHE_STORE=file \
+            --env QUEUE_CONNECTION=sync \
+            --env BROADCAST_CONNECTION=log \
+            sigelatik-vercel:${{ github.sha }}
+
+          cleanup() {
+            docker rm --force sigelatik-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 30); do
+            if status=$(curl --location --fail --silent --show-error \
+              --output /tmp/sigelatik-home.html \
+              --write-out '%{http_code}' \
+              http://127.0.0.1:8080/); then
+              if [[ "$status" == "200" ]] && [[ -s /tmp/sigelatik-home.html ]]; then
+                echo "Laravel returned HTTP $status with a non-empty response."
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+
+          docker logs sigelatik-smoke
+          exit 1
