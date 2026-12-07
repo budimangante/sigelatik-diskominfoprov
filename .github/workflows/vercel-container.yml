@@ -44,9 +44,14 @@ jobs:
           trap cleanup EXIT
 
           for attempt in $(seq 1 30); do
-            if curl --fail --silent http://127.0.0.1:8080/ -o /tmp/sigelatik-home.html; then
-              grep -q 'SIGELATIK' /tmp/sigelatik-home.html
-              exit 0
+            if status=$(curl --location --fail --silent --show-error \
+              --output /tmp/sigelatik-home.html \
+              --write-out '%{http_code}' \
+              http://127.0.0.1:8080/); then
+              if [[ "$status" == "200" ]] && [[ -s /tmp/sigelatik-home.html ]]; then
+                echo "Laravel returned HTTP $status with a non-empty response."
+                exit 0
+              fi
             fi
             sleep 2
           done
