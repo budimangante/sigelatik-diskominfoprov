@@ -56,7 +56,8 @@ RUN mkdir -p \
       storage/logs \
       bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod -R ug+rwx storage bootstrap/cache
+    && chmod -R ug+rwx storage bootstrap/cache \
+    && php artisan package:discover --ansi
 
 # The Caddyfile is embedded in this Dockerfile so there is only one runtime
 # config to maintain. FrankenPHP serves public/ and forwards PHP requests to
@@ -71,7 +72,6 @@ COPY <<'CADDY' /etc/frankenphp/Caddyfile
     root * /app/public
     encode zstd br gzip
     php_server
-    file_server
 }
 CADDY
 
