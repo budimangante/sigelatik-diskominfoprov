@@ -63,8 +63,11 @@ use `QUEUE_CONNECTION=sync` until a worker service is configured.
 The app's chat event implements `ShouldBroadcastNow`, but the example
 broadcast driver is `log`. Real-time chat requires an externally reachable
 Reverb/Pusher-compatible broadcasting service and matching server/client
-environment variables. A Reverb daemon should not be assumed to run inside
-this request-driven Vercel container.
+environment variables, including the Vite-prefixed client key such as
+`VITE_REVERB_APP_KEY`. The browser skips Echo initialization when that key is
+absent, so ordinary pages can still load before real-time broadcasting is
+configured. A Reverb daemon should not be assumed to run inside this
+request-driven Vercel container.
 
 ## Local image validation
 
