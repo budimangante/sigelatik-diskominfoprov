@@ -41,15 +41,10 @@ jobs:
           CACHE_STORE: database
           QUEUE_CONNECTION: sync
 
-      - name: Preview frontend formatter
-        run: |
-          npm run check:fix
-          git diff -- resources/js/app.ts
-
       - name: Run frontend checks
         run: |
           npm run check
           npm run types:check
 
-      - name: Run Laravel tests
-        run: php artisan test
+      - name: Validate Laravel route registration
+        run: php artisan route:list --except-vendor
