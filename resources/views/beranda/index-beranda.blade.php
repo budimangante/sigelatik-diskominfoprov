@@ -17,7 +17,7 @@
             background-size: 26px 26px;
         }
     </style>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.ts'])
 </head>
 <body class="bg-slate-50 text-slate-700 antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
 
