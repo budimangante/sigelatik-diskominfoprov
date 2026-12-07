@@ -1,0 +1,25 @@
+name: Vercel container build
+
+on:
+  push:
+    branches:
+      - deploy/vercel-container
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build Vercel container image
+        run: docker build --pull --file Dockerfile.vercel --tag sigelatik-vercel:${{ github.sha }} .
