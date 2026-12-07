@@ -3,7 +3,8 @@
 
 FROM dunglas/frankenphp:1-php8.3-bookworm AS php-base
 
-RUN install-php-extensions \
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && install-php-extensions \
     pdo_mysql \
     pdo_pgsql \
     gd \
@@ -59,21 +60,8 @@ RUN mkdir -p \
     && chmod -R ug+rwx storage bootstrap/cache \
     && php artisan package:discover --ansi
 
-# The Caddyfile is embedded in this Dockerfile so there is only one runtime
-# config to maintain. FrankenPHP serves public/ and forwards PHP requests to
-# Laravel's front controller.
-COPY <<'CADDY' /etc/frankenphp/Caddyfile
-{
-    frankenphp
-    auto_https off
-}
-
-:{$PORT:80} {
-    root * /app/public
-    encode zstd br gzip
-    php_server
-}
-CADDY
+# FrankenPHP serves public/ and forwards PHP requests to Laravel's front controller.
+COPY Caddyfile /etc/frankenphp/Caddyfile
 
 EXPOSE 80
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
