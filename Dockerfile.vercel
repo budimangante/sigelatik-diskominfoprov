@@ -3,9 +3,13 @@
 
 FROM dunglas/frankenphp:1-php8.3-bookworm AS php-base
 
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && install-php-extensions \
     pdo_mysql \
+    mbstring \
+    dom \
     gd \
     intl \
     zip \
