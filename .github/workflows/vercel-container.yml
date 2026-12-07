@@ -23,3 +23,33 @@ jobs:
 
       - name: Build Vercel container image
         run: docker build --pull --file Dockerfile.vercel --tag sigelatik-vercel:${{ github.sha }} .
+
+      - name: Smoke test Laravel HTTP runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --detach --name sigelatik-smoke \
+            --publish 127.0.0.1:8080:80 \
+            --env APP_KEY='base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' \
+            --env APP_URL='http://127.0.0.1:8080' \
+            --env SESSION_DRIVER=file \
+            --env CACHE_STORE=file \
+            --env QUEUE_CONNECTION=sync \
+            --env BROADCAST_CONNECTION=log \
+            sigelatik-vercel:${{ github.sha }}
+
+          cleanup() {
+            docker rm --force sigelatik-smoke >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/ -o /tmp/sigelatik-home.html; then
+              grep -q 'SIGELATIK' /tmp/sigelatik-home.html
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker logs sigelatik-smoke
+          exit 1
