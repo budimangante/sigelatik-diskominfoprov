@@ -41,5 +41,10 @@ jobs:
           CACHE_STORE: database
           QUEUE_CONNECTION: sync
 
+      - name: Preview formatter fixes
+        run: |
+          npm run check:fix
+          git diff -- README.md resources/js/app.ts
+
       - name: Run CI Checks
         run: composer ci:check
